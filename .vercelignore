@@ -3,3 +3,6 @@ base/
 
 # agent skill for collaborative edits — not part of the deployed site
 .agents/
+
+# Apps Script source — pasted into Google, not served by the site
+apps-script/
