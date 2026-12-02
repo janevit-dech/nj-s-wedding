@@ -9,12 +9,15 @@
  *       Who has access:  Anyone
  *  4. Copy the Web app URL (ends with /exec) into RSVP_ENDPOINT in index.html.
  *
+ * Writes to the FIRST tab of the sheet, columns:
+ *   เวลา | ชื่อ | เข้าร่วม | จำนวน | ข้อความ
+ * (same columns as the earlier rsvp.html script, so an existing Sheet keeps working).
  * Every submission adds a row. If a guest edits their answer, a new row is
  * added; the newest row for a name is their current answer.
  */
 
-var SHEET_NAME = 'RSVP';
-var HEADERS = ['เวลา', 'ชื่อ', 'มาได้มั้ย', 'answer'];
+var HEADERS = ['เวลา', 'ชื่อ', 'เข้าร่วม', 'จำนวน', 'ข้อความ'];
+var ATTENDING = ['เข้าร่วม', 'ไม่สามารถเข้าร่วม'];
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -22,16 +25,13 @@ function doPost(e) {
   try {
     var p = (e && e.parameter) || {};
     var name = String(p.name || '').trim().slice(0, 100);
-    var answer = p.answer === 'yes' ? 'yes' : p.answer === 'no' ? 'no' : '';
-    if (!name || !answer) return json({ ok: false, error: 'missing name or answer' });
+    var attending = ATTENDING.indexOf(p.attending) >= 0 ? p.attending : '';
+    if (!name || !attending) return json({ ok: false, error: 'missing name or attending' });
 
-    var sheet = getSheet();
-    sheet.appendRow([
-      new Date(),
-      clean(name),
-      answer === 'yes' ? 'มาได้' : 'มาไม่ได้',
-      answer
-    ]);
+    var guests = attending === ATTENDING[0] ? Math.min(10, Math.max(1, parseInt(p.guests, 10) || 1)) : '';
+    var message = String(p.message || '').trim().slice(0, 500);
+
+    getSheet().appendRow([new Date(), clean(name), attending, guests, clean(message)]);
     return json({ ok: true });
   } finally {
     lock.releaseLock();
@@ -44,8 +44,7 @@ function doGet() {
 }
 
 function getSheet() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);

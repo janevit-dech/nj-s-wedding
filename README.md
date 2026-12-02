@@ -1,91 +1,56 @@
 # NeenNeen & JameJame — Wedding e-card
 
-การ์ดเชิญงานแต่งงานออนไลน์ (e-card) แบบหน้าเดียว รองรับทั้งมือถือและเดสก์ท็อป
-เป็นเว็บ static ล้วน (HTML + CSS + inline SVG) ไม่มี build step ไม่มี dependency
+การ์ดเชิญงานแต่งงานออนไลน์ (e-card) แบบหน้าเดียว สไตล์วาดมือ (ดีไซน์ B2A)
+เป็นเว็บ static ล้วน (HTML + CSS + inline SVG + JS เล็กน้อยสำหรับฟอร์ม) ไม่มี build step ไม่มี dependency
 deploy ขึ้น Vercel ได้ทันที
 
 ## โครงสร้างไฟล์
 
 ```
-index.html     หน้าการ์ดเชิญ (เนื้อหา + SVG symbols ของลายประดับ)
-rsvp.html      หน้าแบบฟอร์มตอบรับคำเชิญ — ส่งคำตอบเข้า Google Sheet ผ่าน Apps Script
-styles.css     ตัวแปรสี/ตัวอักษร, layout มือถือ (default) และเดสก์ท็อป (@media min-width:900px)
-base/          ไฟล์ดีไซน์อ้างอิงจาก design tool — ไม่ได้ถูกใช้ตอน runtime
-  mobile/DesignG3.dc.html
-  desktop/DesignH-wide.dc.html
+index.html           หน้าการ์ดเชิญ + ฟอร์ม RSVP (JS ท้ายไฟล์)
+styles.css           สี/ฟอนต์/เลย์เอาต์ทั้งหมด
+photos/              รูปที่ใช้ในหน้า (couple-drawing.png, prewedding.jpg, venue.jpg, nj-balloon.png)
+apps-script/rsvp.gs  โค้ด Google Apps Script รับคำตอบ RSVP ลง Google Sheet (ไม่ถูก deploy ขึ้นเว็บ)
+base/                ไฟล์ดีไซน์อ้างอิงชุดเก่า — ไม่ได้ถูกใช้ตอน runtime
 ```
-
-`base/` เก็บไว้เป็น reference เท่านั้น (mockup) หน้าเว็บจริงอ่านแค่ `index.html` + `styles.css`
 
 ## ส่วนประกอบของหน้า
 
-| ลำดับ | section | มือถือ | เดสก์ท็อป |
-| --- | --- | --- | --- |
-| 1 | Hero — ชื่อบ่าวสาว + ภาพคู่ | เรียงแนวตั้ง | 2 คอลัมน์ (ข้อความ / ภาพ) |
-| 2 | We'd love you there + Save the date + RSVP | เรียงแนวตั้ง | ข้อความซ้าย / ตั๋ววันที่ขวา แล้ว RSVP อยู่กลาง |
-| 3 | Venue — สถานที่ + ที่จอดรถ + ปุ่ม Google Maps | เรียงแนวตั้ง | ภาพซ้าย / ข้อมูลขวา |
-| 4 | Program + Details (dress code) | 2 แถบแยกกัน (ฟ้าอ่อน / ขาว) | แถบเดียว 2 คอลัมน์ |
-| 5 | Footer — ภาพคู่ + ลายเซ็น Lucky in Love | เรียงแนวตั้ง | ภาพซ้าย / ข้อความขวา |
+1. Hero สีส้ม — "We're getting married!", ภาพวาดบ่าวสาว, วันที่ 03.04.2027, ขอบกระดาษฉีก
+2. ข้อความชวน "ถึงทุกคนที่รัก"
+3. รูปพรีเวดในกรอบแสตมป์
+4. ปฏิทินเมษายน วงวันที่ 3
+5. กำหนดการ — กินเลี้ยงฉลอง 10:30 – 13:30
+6. สถานที่ — The Barn at The Upper Ground (จตุจักร) + ปุ่มเปิด Google Maps
+7. RSVP — ชื่อ, มาได้/มาไม่ได้, จำนวนคน, ข้อความ (ตอบภายใน 31 ม.ค. 2570)
+8. Dress code — หัวใจ 5 สี
+9. Footer — ลูกโป่ง nj + "แล้วเจอกันนะ!"
 
-Breakpoint เดียวคือ `900px` — ต่ำกว่านั้นใช้เลย์เอาต์มือถือ (`base/mobile`),
-ตั้งแต่ 900px ขึ้นไปใช้เลย์เอาต์เดสก์ท็อป (`base/desktop`)
+เลย์เอาต์: มือถือเป็นการ์ดเต็มจอบนพื้นฟ้า, ตั้งแต่ 600px ขึ้นไปการ์ดอยู่กลางจอ
+ขยาย 1.3 เท่า (กว้าง ~507px) พร้อมลายประดับลอยรอบ ๆ
 
-## ข้อมูลที่ต้องแก้ก่อนส่งการ์ดจริง
-
-ข้อมูลจริงที่ใส่แล้ว: วันที่ (3 เม.ย. 2570), สถานที่ The Barn at The Upper Ground (จตุจักร)
-พร้อมลิงก์ Google Maps 2 จุด, กำหนดการ (กินเลี้ยงฉลอง 10:30 - 13:30),
-กำหนดตอบรับ 31 ม.ค. 2570, ชื่อเล่นท้ายการ์ด N & J
-
-ส่วนที่ตัดออกชั่วคราว (เอากลับมาได้ภายหลัง): รูปสถานที่และข้อมูลที่จอดรถในส่วน Venue
-(CSS ของ `.venue-photo-link` / `.venue-arch` / `.parking` ยังอยู่ครบ แค่ลบ markup ออก)
-
-ค่าที่ยังเป็น placeholder:
-
-- `rsvp.html` — `SCRIPT_URL` (`[GOOGLE_SCRIPT_URL]`) ใน `<script>` ท้ายไฟล์
-
-### ใส่รูปจริงแทนกล่อง placeholder
-
-กล่อง `[รูปสถานที่]` / `[รูปคู่]` / ภาพบ่าวสาวใน hero เป็น SVG วาดไว้ก่อน
-ถ้าจะใส่รูปจริง วางไฟล์ไว้ที่ `images/` แล้วแทนเนื้อใน `.arch` ด้วย:
-
-```html
-<div class="arch hero-arch">
-  <img src="./images/couple.jpg" alt="NeenNeen และ JameJame"
-       style="width:100%;height:100%;object-fit:cover">
-</div>
-```
-
-`.arch` ตั้ง `overflow:hidden` ไว้แล้ว รูปจะถูกครอบตามทรงโค้งของการ์ดอัตโนมัติ
+เวลาแก้ `styles.css` ให้เพิ่มเลข `?v=` ในลิงก์ stylesheet ของ `index.html` ด้วย กันเบราว์เซอร์จำไฟล์เก่า
 
 ## การเชื่อม RSVP กับ Google Sheet
 
-หน้า `rsvp.html` มีฟอร์ม 4 ข้อ (ชื่อ-นามสกุล, เข้าร่วมได้หรือไม่, จำนวนผู้เข้าร่วม, ข้อความ)
-เมื่อกดส่ง ฟอร์มจะ POST ไปที่ Google Apps Script Web App ซึ่งเขียนแถวใหม่ลง Google Sheet
+ฟอร์ม RSVP ในการ์ดจะ POST ไปที่ Google Apps Script Web App ซึ่งเขียนแถวใหม่ลงแท็บแรกของ Sheet
+คอลัมน์: `เวลา | ชื่อ | เข้าร่วม | จำนวน | ข้อความ`
 
 ### ขั้นตอนตั้งค่า (ทำครั้งเดียว)
 
-1. สร้าง Google Sheet ใหม่ ตั้งหัวตาราง row แรก: `เวลา | ชื่อ | เข้าร่วม | จำนวน | ข้อความ`
-2. ใน Sheet เปิด **Extensions → Apps Script** แล้ววางโค้ดนี้แทนของเดิม:
-
-   ```js
-   function doPost(e) {
-     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-     var p = e.parameter;
-     sheet.appendRow([new Date(), p.name, p.attending, p.guests || "", p.message || ""]);
-     return ContentService.createTextOutput("ok");
-   }
-   ```
-
+1. สร้าง Google Sheet ใหม่ (หรือใช้อันเดิมที่มีคอลัมน์ข้างบนอยู่แล้วก็ได้)
+2. ใน Sheet เปิด **Extensions → Apps Script** แล้ววางโค้ดทั้งหมดจาก `apps-script/rsvp.gs` แทนของเดิม
 3. กด **Deploy → New deployment → Web app** ตั้งค่า:
    - Execute as: **Me**
    - Who has access: **Anyone**
-4. คัดลอก **Web app URL** (ลงท้าย `/exec`) มาแทน `[GOOGLE_SCRIPT_URL]`
-   ในตัวแปร `SCRIPT_URL` ท้ายไฟล์ `rsvp.html`
+4. คัดลอก **Web app URL** (ลงท้าย `/exec`) มาใส่ในตัวแปร `RSVP_ENDPOINT` ใน `<script>` ท้าย `index.html`
 5. ทดสอบส่งฟอร์ม 1 ครั้ง แล้วเช็กว่ามีแถวใหม่ขึ้นใน Sheet
 
-หมายเหตุ: ฟอร์มส่งแบบ `no-cors` จึงอ่านคำตอบจากเซิร์ฟเวอร์ไม่ได้ —
-ถ้า fetch สำเร็จจะถือว่าส่งแล้วและโชว์หน้า Thank you ทันที
-ถ้าแก้โค้ด Apps Script ภายหลัง ต้อง Deploy → **Manage deployments → Edit → New version** URL เดิมถึงจะอัปเดต
+หมายเหตุ:
+- ถ้ายังไม่ได้ใส่ `RSVP_ENDPOINT` ฟอร์มจะขึ้นว่ายังไม่ได้เชื่อม Google Sheet และไม่ส่งอะไร
+- ฟอร์มส่งแบบ `no-cors` จึงอ่านคำตอบจากเซิร์ฟเวอร์ไม่ได้ — ถ้า fetch สำเร็จจะถือว่าส่งแล้ว
+- แขกกด "แก้ไขคำตอบ" แล้วส่งใหม่ได้ จะได้แถวใหม่ ให้ดูแถวล่าสุดของชื่อนั้น
+- ถ้าแก้โค้ด Apps Script ภายหลัง ต้อง Deploy → **Manage deployments → Edit → New version** URL เดิมถึงจะอัปเดต
 
 ## รันดูในเครื่อง
 
@@ -127,8 +92,6 @@ Project → **Settings → Domains** → Add เช่น `naneen-jamejame.com`
 
 ## หมายเหตุทางเทคนิค
 
-- ฟอนต์ **Mali** (ไทย/อังกฤษ) และ **Pacifico** (ลายมือ) โหลดจาก Google Fonts ผ่าน `<link>` + `preconnect`
-- ลายประดับทุกชิ้น (พวงไฟ, ขอบกระดาษฉีก, ใบไม้, ประกาย, เมฆ, กรอบซิกแซก) เป็น SVG `<symbol>` อยู่หัวไฟล์ แล้วเรียกซ้ำด้วย `<use>` — ไม่มีไฟล์รูปให้โหลดเพิ่ม
-- พวงไฟด้านบน/ล่างใช้ SVG `<pattern>` กว้าง 288px ปูซ้ำ จึงยืดตามความกว้างจอได้ทุกขนาด
-- ตำแหน่งลายประดับทั้งหมดคุมด้วย CSS (คลาส `.deco` / `.dot`) แยกค่ามือถือกับเดสก์ท็อป ไม่ปะปนกับ markup
-- สีทั้งชุดเป็น CSS custom properties ใน `:root` (`--rose`, `--brick`, `--mustard`, `--golden`, `--coral`, `--palm`, `--sand`, `--sky`, `--mist`, `--ink`) แก้ที่เดียวเปลี่ยนทั้งเว็บ
+- ฟอนต์ **Gluten** (หัวข้อ), **Mali** (ไทย/เนื้อหา), **Gochi Hand** (โน้ตลายมือ) โหลดจาก Google Fonts
+- ลายประดับ (ประกาย, หัวใจ, เส้นวน, ขอบกระดาษฉีก, สีหัวใจ dress code) เป็น inline SVG ใน `index.html`
+- สีทั้งชุดเป็น CSS custom properties ใน `:root` ของ `styles.css`

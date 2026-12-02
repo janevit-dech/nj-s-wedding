@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700;800&family=Mali:wght@400;500;600;700&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=5">
+<link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body>
 
@@ -109,21 +109,9 @@
   <section class="schedule" aria-labelledby="sched-title">
     <h2 id="sched-title">กำหนดการ</h2>
     <ol class="timeline">
-      <li style="--bg:#F0DD77">
-        <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 h12 v5 a5 5 0 0 1 -5 5 h-2 a5 5 0 0 1 -5 -5 Z M16 10 h2 a2.5 2.5 0 0 1 0 5 h-2 M8 3 c0 2 2 2 2 4 M12 3 c0 2 2 2 2 4"/></svg></span>
-        <div class="tl-body"><span class="tl-time">08:09</span><span class="tl-th">ยกน้ำชา</span><span class="tl-en">Tea ceremony</span></div>
-      </li>
-      <li style="--bg:#BCC31B">
-        <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8 h3 l2 -3 h6 l2 3 h3 v11 H4 Z M12 17 a3.5 3.5 0 1 0 0 -7 a3.5 3.5 0 1 0 0 7 Z"/></svg></span>
-        <div class="tl-body"><span class="tl-time">09:30</span><span class="tl-th">ถ่ายรูป</span><span class="tl-en">Photos</span></div>
-      </li>
       <li style="--bg:#ED7169">
         <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11 h14 v9 H5 Z M5 15 h14 M8 11 V8 M12 11 V7 M16 11 V8"/></svg></span>
-        <div class="tl-body"><span class="tl-time">10:30</span><span class="tl-th">กินข้าวด้วยกัน</span><span class="tl-en">Brunch</span><span class="note tl-note">มีเค้กด้วย</span></div>
-      </li>
-      <li style="--bg:#F1722D">
-        <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H4 Z M10 20 v-6 h4 v6"/></svg></span>
-        <div class="tl-body"><span class="tl-time">12:30</span><span class="tl-th">จบงาน</span><span class="tl-en">Wrap up</span></div>
+        <div class="tl-body"><span class="tl-time">10:30 – 13:30</span><span class="tl-th">กินเลี้ยงฉลอง</span><span class="tl-en">Wedding reception</span></div>
       </li>
     </ol>
   </section>
@@ -137,9 +125,9 @@
       <figcaption class="note">หน้าตาประมาณนี้</figcaption>
       <span class="tape tape-butter" aria-hidden="true"></span>
     </figure>
-    <p class="venue-name">Sunshine Hall</p>
-    <p class="venue-meta">ห้อง Butter Room ชั้น 2 · Bangkok<br>จัดในร่ม มีที่จอดรถ</p>
-    <a class="pill-btn" href="https://maps.google.com" target="_blank" rel="noopener">
+    <p class="venue-name">The Barn at The Upper Ground</p>
+    <p class="venue-meta">เขตจตุจักร กรุงเทพมหานคร</p>
+    <a class="pill-btn" href="https://maps.app.goo.gl/hzyw7FZhiuNGbw8b8" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22 C 12 22 4 14 4 9 a8 8 0 0 1 16 0 c0 5 -8 13 -8 13 Z"/><circle cx="12" cy="9" r="3"/></svg>
       เปิดแผนที่ · Open map
     </a>
@@ -150,7 +138,7 @@
   <section class="rsvp" aria-labelledby="rsvp-title">
     <div class="rsvp-head">
       <h2 id="rsvp-title">RSVP</h2>
-      <span class="deadline">ตอบภายใน 3 มี.ค. 2570</span>
+      <span class="deadline">ตอบภายใน 31 ม.ค. 2570</span>
     </div>
 
     <form class="rsvp-form" id="rsvp-form" novalidate>
@@ -163,10 +151,22 @@
         <button type="button" class="no" aria-pressed="false" data-answer="no">มาไม่ได้</button>
       </div>
 
+      <div class="guests-field" id="guests-field" hidden>
+        <label class="field-label" for="rsvp-guests">มากี่คน? (รวมตัวเองด้วย)</label>
+        <div class="stepper">
+          <button type="button" data-step="-1" aria-label="ลดจำนวน">−</button>
+          <input id="rsvp-guests" name="guests" type="number" inputmode="numeric" min="1" max="10" value="1">
+          <button type="button" data-step="1" aria-label="เพิ่มจำนวน">+</button>
+        </div>
+      </div>
+
+      <label class="field-label msg-label" for="rsvp-message">ฝากอะไรถึงเรา (ไม่บังคับ)</label>
+      <textarea id="rsvp-message" name="message" rows="3" maxlength="500" placeholder="คำอวยพร หรืออะไรที่อยากบอก"></textarea>
+
       <button type="submit" class="submit" disabled><span class="submit-label">ส่งคำตอบ</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 H19 M13 6 L19 12 L13 18"/></svg>
       </button>
-      <p class="rsvp-error" id="rsvp-error" role="alert" hidden>ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะ หรือทักมาทาง LINE ก็ได้</p>
+      <p class="rsvp-error" id="rsvp-error" role="alert" hidden>ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะ</p>
     </form>
 
     <div class="rsvp-done" id="rsvp-done" hidden>
@@ -175,8 +175,6 @@
       <p id="done-text"></p>
       <button type="button" class="edit" id="rsvp-edit">แก้ไขคำตอบ</button>
     </div>
-
-    <a class="line-link" href="https://line.me/" target="_blank" rel="noopener">สงสัยอะไรทักมาทาง LINE ได้เลย</a>
   </section>
 
   <!-- DRESS CODE -->
@@ -217,20 +215,40 @@ var RSVP_ENDPOINT = '';
   var name = document.getElementById('rsvp-name');
   var submit = form.querySelector('.submit');
   var choices = form.querySelectorAll('[data-answer]');
+  var guestsField = document.getElementById('guests-field');
+  var guests = document.getElementById('rsvp-guests');
+  var message = document.getElementById('rsvp-message');
   var answer = '';
 
   function sync() { submit.disabled = sending || !(name.value.trim() && answer); }
 
+  function clampGuests() {
+    var v = parseInt(guests.value, 10);
+    guests.value = isNaN(v) ? 1 : Math.min(10, Math.max(1, v));
+  }
+  guests.addEventListener('change', clampGuests);
+  guestsField.querySelectorAll('[data-step]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      guests.value = (parseInt(guests.value, 10) || 1) + Number(b.dataset.step);
+      clampGuests();
+    });
+  });
+
   function send(n, a) {
     if (!RSVP_ENDPOINT) {
-      console.warn('RSVP_ENDPOINT is not set — answer was not saved.');
-      return Promise.resolve();
+      return Promise.reject(new Error('not-configured'));
     }
     // text/plain form body + no-cors avoids the CORS preflight Apps Script can't answer.
     return fetch(RSVP_ENDPOINT, {
       method: 'POST',
       mode: 'no-cors',
-      body: new URLSearchParams({ name: n, answer: a })
+      // Same fields/values as the Sheet columns: เวลา | ชื่อ | เข้าร่วม | จำนวน | ข้อความ
+      body: new URLSearchParams({
+        name: n,
+        attending: a === 'yes' ? 'เข้าร่วม' : 'ไม่สามารถเข้าร่วม',
+        guests: a === 'yes' ? guests.value : '',
+        message: message.value.trim()
+      })
     });
   }
 
@@ -238,6 +256,7 @@ var RSVP_ENDPOINT = '';
   choices.forEach(function (btn) {
     btn.addEventListener('click', function () {
       answer = btn.dataset.answer;
+      guestsField.hidden = answer !== 'yes';
       choices.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
       sync();
     });
@@ -260,7 +279,10 @@ var RSVP_ENDPOINT = '';
       document.getElementById('done-text').textContent = yes ? 'แล้วเจอกันวันที่ 3 เม.ย. นะ' : 'ขอบคุณที่บอกนะ ไว้เจอกันใหม่';
       form.hidden = true;
       done.hidden = false;
-    }, function () {
+    }, function (err) {
+      errorBox.textContent = err && err.message === 'not-configured'
+        ? 'ยังไม่ได้เชื่อม Google Sheet เลยยังส่งไม่ได้นะ'
+        : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะ';
       errorBox.hidden = false;
     }).then(function () {
       sending = false;
