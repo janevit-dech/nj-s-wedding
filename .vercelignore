@@ -6,3 +6,6 @@ base/
 
 # Apps Script source — pasted into Google, not served by the site
 apps-script/
+
+# envelope style comparison page — local preview only
+envelope-options.html
