@@ -28,7 +28,7 @@ function doPost(e) {
     var attending = ATTENDING.indexOf(p.attending) >= 0 ? p.attending : '';
     if (!name || !attending) return json({ ok: false, error: 'missing name or attending' });
 
-    var guests = attending === ATTENDING[0] ? Math.min(10, Math.max(1, parseInt(p.guests, 10) || 1)) : '';
+    var guests = attending === ATTENDING[0] ? Math.min(4, Math.max(1, parseInt(p.guests, 10) || 1)) : '';
     var message = String(p.message || '').trim().slice(0, 500);
 
     getSheet().appendRow([new Date(), clean(name), attending, guests, clean(message)]);

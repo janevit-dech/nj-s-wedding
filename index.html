@@ -109,9 +109,21 @@
   <section class="schedule" aria-labelledby="sched-title">
     <h2 id="sched-title">กำหนดการ</h2>
     <ol class="timeline">
+      <li style="--bg:#BCC31B">
+        <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 h6 v3 H9 Z M9 4.5 H6 v16 h12 v-16 h-3 M9 11 h6 M9 15 h4"/></svg></span>
+        <div class="tl-body"><span class="tl-time">08:00</span><span class="tl-th">ลงทะเบียนรอบญาติๆ</span></div>
+      </li>
+      <li style="--bg:#F0DD77">
+        <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 h12 v5 a5 5 0 0 1 -5 5 h-2 a5 5 0 0 1 -5 -5 Z M16 10 h2 a2.5 2.5 0 0 1 0 5 h-2 M8 3 c0 2 2 2 2 4 M12 3 c0 2 2 2 2 4"/></svg></span>
+        <div class="tl-body"><span class="tl-time">08:30</span><span class="tl-th">ยกน้ำชา</span></div>
+      </li>
+      <li style="--bg:#F1722D">
+        <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 h6 v3 H9 Z M9 4.5 H6 v16 h12 v-16 h-3 M9 11 h6 M9 15 h4"/></svg></span>
+        <div class="tl-body"><span class="tl-time">10:00</span><span class="tl-th">ลงทะเบียนรอบเพื่อนๆ</span></div>
+      </li>
       <li style="--bg:#ED7169">
         <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11 h14 v9 H5 Z M5 15 h14 M8 11 V8 M12 11 V7 M16 11 V8"/></svg></span>
-        <div class="tl-body"><span class="tl-time">10:30 – 13:30</span><span class="tl-th">กินเลี้ยงฉลอง</span><span class="tl-en">Wedding reception</span></div>
+        <div class="tl-body"><span class="tl-time">10:30 – 13:30</span><span class="tl-th">กินเลี้ยงฉลอง</span></div>
       </li>
     </ol>
   </section>
@@ -155,7 +167,7 @@
         <label class="field-label" for="rsvp-guests">มากี่คน? (รวมตัวเองด้วย)</label>
         <div class="stepper">
           <button type="button" data-step="-1" aria-label="ลดจำนวน">−</button>
-          <input id="rsvp-guests" name="guests" type="number" inputmode="numeric" min="1" max="10" value="1">
+          <input id="rsvp-guests" name="guests" type="number" inputmode="numeric" min="1" max="4" value="1">
           <button type="button" data-step="1" aria-label="เพิ่มจำนวน">+</button>
         </div>
       </div>
@@ -224,7 +236,7 @@ var RSVP_ENDPOINT = '';
 
   function clampGuests() {
     var v = parseInt(guests.value, 10);
-    guests.value = isNaN(v) ? 1 : Math.min(10, Math.max(1, v));
+    guests.value = isNaN(v) ? 1 : Math.min(4, Math.max(1, v));
   }
   guests.addEventListener('change', clampGuests);
   guestsField.querySelectorAll('[data-step]').forEach(function (b) {
