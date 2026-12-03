@@ -545,3 +545,38 @@ h2 {
   .el-small { font-size: 16px; }
   .env-to { font-size: 19px; }
 }
+
+/* ---------- phones: keep the hero shorter than the screen so the next part peeks in ---------- */
+@media (max-width: 599px) {
+  .hero { padding-bottom: 50px; }
+  .hero h1 { margin-top: 8px; }
+  .drawing img { width: clamp(190px, calc((100svh - 440px) / 1.52), 300px); }
+  .date-pill { margin-top: 6px; }
+  .hero-divider { margin-top: 10px; }
+  .hero-tag { margin-top: 6px; }
+}
+
+/* ---------- "scroll down" hint ---------- */
+.scroll-hint {
+  position: fixed; z-index: 50; left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 16px 10px 20px;
+  border: 2px solid var(--cream); border-radius: 999px;
+  background: var(--ink); color: var(--cream);
+  font-family: var(--f-body); font-weight: 700; font-size: 15px;
+  box-shadow: 0 6px 16px rgba(30, 58, 95, .3);
+  cursor: pointer;
+  opacity: 0; transform: translate(-50%, 16px);
+  transition: opacity .4s ease, transform .4s ease;
+  pointer-events: none;
+}
+.scroll-hint[hidden] { display: none; }
+.scroll-hint.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.scroll-hint svg {
+  width: 20px; height: 20px; fill: none; stroke: var(--butter); stroke-width: 3;
+  stroke-linecap: round; stroke-linejoin: round;
+  animation: hint-bob 1.2s ease-in-out infinite;
+}
+@keyframes hint-bob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .scroll-hint svg { animation: none; } }

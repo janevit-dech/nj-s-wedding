@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700;800&family=Mali:wght@400;500;600;700&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=8">
+<link rel="stylesheet" href="./styles.css?v=9">
 <script>document.documentElement.classList.add('has-js', 'env-locked'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 </head>
 <body>
@@ -258,7 +258,34 @@
 </div>
 </main>
 
+<button type="button" class="scroll-hint" id="scroll-hint" hidden>
+  เลื่อนลงดูต่อ
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
+</button>
+
 <script>
+/* "Scroll down" hint: shows once the card is revealed, goes away as soon as the guest scrolls. */
+var showScrollHint = (function () {
+  var hint = document.getElementById('scroll-hint');
+  var done = false;
+  function hide() {
+    if (done) return;
+    done = true;
+    hint.classList.remove('show');
+    setTimeout(function () { hint.hidden = true; }, 400);
+  }
+  window.addEventListener('scroll', function () { if (window.scrollY > 60) hide(); }, { passive: true });
+  hint.addEventListener('click', function () {
+    hide();
+    document.querySelector('.intro').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  return function () {
+    if (done || window.scrollY > 60) return;
+    hint.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { hint.classList.add('show'); }); });
+  };
+})();
+
 /* Envelope intro */
 (function () {
   var screen = document.getElementById('env-screen');
@@ -274,7 +301,7 @@
       root.classList.remove('env-locked');
       window.scrollTo(0, 0);
     }, reduce ? 150 : 1700);
-    setTimeout(function () { screen.remove(); window.scrollTo(0, 0); }, reduce ? 500 : 2500);
+    setTimeout(function () { screen.remove(); window.scrollTo(0, 0); showScrollHint(); }, reduce ? 500 : 2500);
   });
 })();
 
