@@ -125,7 +125,9 @@ figure { margin: 0; }
 }
 
 .drawing { position: relative; width: 100%; margin-top: 4px; }
-.drawing img { width: 300px; max-width: 92%; height: auto; margin: 0 auto; position: relative; left: 5px; }
+/* The ink and white sticker sit left of the PNG's centre (the drop shadow pads the right side),
+   so nudge right by ~6% of its width to look centred. */
+.drawing img { width: 300px; max-width: 92%; height: auto; margin: 0 auto; position: relative; transform: translateX(6%); }
 .drawing svg { position: absolute; fill: none; stroke-linejoin: round; }
 .dr-spark-a { left: 6px; top: 150px; width: 22px; height: 22px; stroke: var(--cream); stroke-width: 2; }
 .dr-spark-b { right: 30px; top: 210px; width: 16px; height: 16px; stroke: var(--butter); stroke-width: 2.2; }
