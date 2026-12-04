@@ -550,8 +550,6 @@ h2 {
 @media (max-width: 599px) {
   .hero { padding-bottom: 50px; }
   .hero h1 { margin-top: 8px; }
-  .drawing img { width: clamp(190px, calc((100svh - 440px) / 1.52), 300px); }
-  .date-pill { margin-top: 6px; }
   .hero-divider { margin-top: 10px; }
   .hero-tag { margin-top: 6px; }
 }
