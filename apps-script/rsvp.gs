@@ -1,8 +1,9 @@
 /**
  * RSVP receiver for the NeenNeen & JameJame wedding card.
  *
- * Setup (one time):
- *  1. Create a Google Sheet, then Extensions → Apps Script.
+ * Setup (one time), on the RSVP sheet
+ * https://docs.google.com/spreadsheets/d/1sZ5Mk2kQEWGntLENqeEjuI-sNw2-wLjsAEJG939-ORo/edit :
+ *  1. Extensions → Apps Script.
  *  2. Paste this whole file into Code.gs and save.
  *  3. Deploy → New deployment → type "Web app"
  *       Execute as:      Me
@@ -14,10 +15,15 @@
  * (same columns as the earlier rsvp.html script, so an existing Sheet keeps working).
  * Every submission adds a row. If a guest edits their answer, a new row is
  * added; the newest row for a name is their current answer.
+ *
+ * Guest-list autocomplete: add a tab named "รายชื่อ" (see GUEST_SHEET below)
+ * with one guest name per row in column A. The card fetches it via
+ * GET …/exec?action=guests. No tab yet → the card keeps its built-in list.
  */
 
 var HEADERS = ['เวลา', 'ชื่อ', 'เข้าร่วม', 'จำนวน', 'ข้อความ'];
 var ATTENDING = ['เข้าร่วม', 'ไม่สามารถเข้าร่วม'];
+var GUEST_SHEET = 'รายชื่อ'; // tab holding the guest list for autocomplete
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -38,9 +44,23 @@ function doPost(e) {
   }
 }
 
-// Visiting the /exec URL in a browser just confirms the script is live.
-function doGet() {
+// GET …/exec           → liveness check
+// GET …/exec?action=guests → guest list (JSON) for the name autocomplete
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action === 'guests') {
+    return json({ ok: true, guests: getGuests() });
+  }
   return json({ ok: true, service: 'wedding-rsvp' });
+}
+
+function getGuests() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(GUEST_SHEET);
+  if (!sheet || sheet.getLastRow() === 0) return [];
+  return sheet.getRange(1, 1, sheet.getLastRow(), 1).getValues()
+    .map(function (row) { return String(row[0]).trim(); })
+    .filter(function (s, i) {
+      return s && !(i === 0 && (s === 'ชื่อ' || s.toLowerCase() === 'name')); // skip a header row
+    });
 }
 
 function getSheet() {

@@ -321,6 +321,17 @@ h2 {
   outline-color: var(--tangerine);
 }
 .rsvp-form input::placeholder { color: #7FA3C8; }
+.name-field { position: relative; display: flex; flex-direction: column; }
+.suggest {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 6;
+  margin: 0; padding: 6px; list-style: none;
+  background: var(--paper); border: 2px solid var(--sky); border-radius: 14px;
+  box-shadow: 0 8px 18px rgba(30, 58, 95, .22);
+  max-height: 214px; overflow-y: auto;
+}
+.suggest[hidden] { display: none; }
+.suggest li { padding: 9px 12px; border-radius: 9px; font-size: 15px; font-weight: 500; cursor: pointer; }
+.suggest li[aria-selected="true"], .suggest li:hover { background: var(--sky); }
 .choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
 .choice button {
   min-height: 52px; border-radius: 14px;

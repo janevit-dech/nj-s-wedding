@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700;800&family=Mali:wght@400;500;600;700&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=12">
+<link rel="stylesheet" href="./styles.css?v=13">
 <script>document.documentElement.classList.add('has-js', 'env-locked'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 </head>
 <body>
@@ -154,19 +154,23 @@
     <ol class="timeline">
       <li style="--bg:#BCC31B">
         <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 h6 v3 H9 Z M9 4.5 H6 v16 h12 v-16 h-3 M9 11 h6 M9 15 h4"/></svg></span>
-        <div class="tl-body"><span class="tl-time">08:00</span><span class="tl-th">ลงทะเบียนรอบญาติๆ</span></div>
+        <div class="tl-body"><span class="tl-time">08:45</span><span class="tl-th">ลงทะเบียนรอบญาติๆ</span></div>
+      </li>
+      <li style="--bg:#95CEEC">
+        <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="15" r="5.5"/><circle cx="15" cy="15" r="5.5"/><path d="M9.5 6.5 L11 4 h2 l1.5 2.5 L12 9.5 Z"/></svg></span>
+        <div class="tl-body"><span class="tl-time">09:00</span><span class="tl-th">พิธีหมั้น</span></div>
       </li>
       <li style="--bg:#F0DD77">
         <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 h12 v5 a5 5 0 0 1 -5 5 h-2 a5 5 0 0 1 -5 -5 Z M16 10 h2 a2.5 2.5 0 0 1 0 5 h-2 M8 3 c0 2 2 2 2 4 M12 3 c0 2 2 2 2 4"/></svg></span>
-        <div class="tl-body"><span class="tl-time">08:30</span><span class="tl-th">ยกน้ำชา</span></div>
+        <div class="tl-body"><span class="tl-time">09:30</span><span class="tl-th">พิธียกน้ำชา</span></div>
       </li>
       <li style="--bg:#F1722D">
         <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 h6 v3 H9 Z M9 4.5 H6 v16 h12 v-16 h-3 M9 11 h6 M9 15 h4"/></svg></span>
-        <div class="tl-body"><span class="tl-time">10:00</span><span class="tl-th">ลงทะเบียนรอบเพื่อนๆ</span></div>
+        <div class="tl-body"><span class="tl-time">10:30</span><span class="tl-th">ลงทะเบียนรอบเพื่อนๆ</span></div>
       </li>
       <li style="--bg:#ED7169">
         <span class="tl-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11 h14 v9 H5 Z M5 15 h14 M8 11 V8 M12 11 V7 M16 11 V8"/></svg></span>
-        <div class="tl-body"><span class="tl-time">10:30 – 13:30</span><span class="tl-th">กินเลี้ยงฉลอง</span></div>
+        <div class="tl-body"><span class="tl-time">10:45</span><span class="tl-th">ฉลองมงคลสมรส (บุฟเฟต์)</span></div>
       </li>
     </ol>
   </section>
@@ -198,7 +202,12 @@
 
     <form class="rsvp-form" id="rsvp-form" novalidate>
       <label class="field-label" for="rsvp-name">ชื่อของคุณ</label>
-      <input id="rsvp-name" name="name" type="text" autocomplete="name" placeholder="พิมพ์ชื่อหรือชื่อเล่น" required>
+      <div class="name-field">
+        <input id="rsvp-name" name="name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="พิมพ์ชื่ออย่างน้อย 3 ตัวอักษร" required
+               role="combobox" aria-expanded="false" aria-controls="name-suggest" aria-autocomplete="list">
+        <ul class="suggest" id="name-suggest" role="listbox" aria-label="รายชื่อแขกที่ใกล้เคียง" hidden></ul>
+      </div>
 
       <span class="field-label" id="attend-label">มาได้มั้ย?</span>
       <div class="choice" role="group" aria-labelledby="attend-label">
@@ -303,9 +312,20 @@ var showScrollHint = (function () {
   });
 })();
 
-/* RSVP → Google Sheet. Paste the Apps Script Web app URL (…/exec) here.
-   See apps-script/rsvp.gs for the one-time setup. */
-var RSVP_ENDPOINT = '';
+/* RSVP → Google Sheet
+   ชีตที่ใช้: https://docs.google.com/spreadsheets/d/1sZ5Mk2kQEWGntLENqeEjuI-sNw2-wLjsAEJG939-ORo/edit
+   เปิดชีตนั้น → Extensions → Apps Script → วางโค้ดจาก apps-script/rsvp.gs → Deploy เป็น Web app
+   แล้วเอา URL ที่ลงท้ายด้วย /exec มาวางตรงนี้ */
+var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxUzJSSSqBtSb6dcg60V3W0Mu-s9qK_s9qFGzBl-sFLXrP1RIkwa5LgO9C3DbLcrkUOog/exec';
+
+/* รายชื่อแขกสำหรับ autocomplete — แก้ array นี้ได้เลย (ตอนนี้เป็นชื่อตัวอย่าง 3 ชื่อ)
+   หรือสร้างแท็บชื่อ "รายชื่อ" ในชีตด้านบน ใส่ชื่อคอลัมน์ A บรรทัดละคน
+   พอใส่ RSVP_ENDPOINT แล้ว การ์ดจะโหลดรายชื่อจากแท็บนั้นมาแทน array นี้อัตโนมัติ */
+var GUEST_LIST = [
+  'สมชาย ใจดี (พี่ชาย)',
+  'สมหญิง มีสุข (หญิง)',
+  'John Smith (จอห์น)'
+];
 
 (function () {
   var form = document.getElementById('rsvp-form');
@@ -351,6 +371,71 @@ var RSVP_ENDPOINT = '';
         message: message.value.trim()
       })
     });
+  }
+
+  /* ---- name autocomplete: suggest from GUEST_LIST after 3 typed characters ---- */
+  var suggest = document.getElementById('name-suggest');
+  var active = -1;
+
+  function closeSuggest() {
+    suggest.hidden = true;
+    suggest.innerHTML = '';
+    active = -1;
+    name.setAttribute('aria-expanded', 'false');
+    name.removeAttribute('aria-activedescendant');
+  }
+
+  function pick(value) {
+    name.value = value;
+    closeSuggest();
+    sync();
+  }
+
+  function markActive(i) {
+    var items = suggest.children;
+    if (!items.length) return;
+    active = (i + items.length) % items.length;
+    for (var k = 0; k < items.length; k++) items[k].setAttribute('aria-selected', String(k === active));
+    items[active].scrollIntoView({ block: 'nearest' });
+    name.setAttribute('aria-activedescendant', items[active].id);
+  }
+
+  function openSuggest() {
+    var q = name.value.trim().toLowerCase();
+    if (q.length < 3) return closeSuggest();
+    var hits = GUEST_LIST.filter(function (g) { return g.toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
+    if (!hits.length || (hits.length === 1 && hits[0] === name.value.trim())) return closeSuggest();
+    suggest.innerHTML = '';
+    hits.forEach(function (g, i) {
+      var li = document.createElement('li');
+      li.id = 'name-opt-' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', 'false');
+      li.textContent = g;
+      // mousedown fires before the input loses focus, so the pick isn't swallowed by blur
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(g); });
+      suggest.appendChild(li);
+    });
+    suggest.hidden = false;
+    active = -1;
+    name.setAttribute('aria-expanded', 'true');
+  }
+
+  name.addEventListener('input', openSuggest);
+  name.addEventListener('blur', closeSuggest);
+  name.addEventListener('keydown', function (e) {
+    if (suggest.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); markActive(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); markActive(active - 1); }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(suggest.children[active].textContent); }
+    else if (e.key === 'Escape') { closeSuggest(); }
+  });
+
+  /* Load the real guest list from the "รายชื่อ" tab of the Google Sheet (when the endpoint is set). */
+  if (RSVP_ENDPOINT) {
+    fetch(RSVP_ENDPOINT + '?action=guests').then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok && Array.isArray(d.guests) && d.guests.length) GUEST_LIST = d.guests;
+    }).catch(function () { /* keep the built-in template list */ });
   }
 
   name.addEventListener('input', sync);
