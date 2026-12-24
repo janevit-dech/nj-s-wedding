@@ -333,11 +333,9 @@ var showScrollHint = (function () {
   });
 })();
 
-/* RSVP → Google Sheet
-   ชีตที่ใช้: https://docs.google.com/spreadsheets/d/1sZ5Mk2kQEWGntLENqeEjuI-sNw2-wLjsAEJG939-ORo/edit
-   เปิดชีตนั้น → Extensions → Apps Script → วางโค้ดจาก apps-script/rsvp.gs → Deploy เป็น Web app
-   แล้วเอา URL ที่ลงท้ายด้วย /exec มาวางตรงนี้ */
-var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxUzJSSSqBtSb6dcg60V3W0Mu-s9qK_s9qFGzBl-sFLXrP1RIkwa5LgO9C3DbLcrkUOog/exec';
+/* RSVP → แท็บ RSVP ในชีตรายชื่อแขก ผ่าน Apps Script (โค้ดและวิธีตั้งค่าอยู่ใน apps-script/rsvp.gs)
+   ถ้าสร้าง deployment ใหม่ ให้เอา URL ที่ลงท้ายด้วย /exec มาวางตรงนี้ */
+var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwaiMRmpZoZjgJ5FFSbf-W_p9ASh_pR3dqfHDx3vZVzKf67O5QvXSzhKoD1W_0IC3nB/exec';
 
 
 (function () {

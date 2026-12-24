@@ -1,16 +1,18 @@
 /**
  * RSVP receiver for the NeenNeen & JameJame wedding card.
  *
- * Setup (one time), on the RSVP sheet
- * https://docs.google.com/spreadsheets/d/1sZ5Mk2kQEWGntLENqeEjuI-sNw2-wLjsAEJG939-ORo/edit :
- *  1. Extensions → Apps Script.
+ * Lives inside the guest-list spreadsheet (the one with the Jame and Neens tabs).
+ *
+ * Setup (one time):
+ *  1. In that spreadsheet: Extensions → Apps Script.
  *  2. Paste this whole file into Code.gs and save.
- *  3. Deploy → New deployment → type "Web app"
+ *  3. Run "setup" once and allow access. It adds the RSVP tab.
+ *  4. Deploy → New deployment → type "Web app"
  *       Execute as:      Me
  *       Who has access:  Anyone
- *  4. Copy the Web app URL (ends with /exec) into RSVP_ENDPOINT in index.html.
+ *  5. Copy the Web app URL (ends with /exec) into RSVP_ENDPOINT in index.html.
  *
- * Writes to the FIRST tab of the sheet, columns:
+ * Answers go to the tab named "RSVP" (created if missing), columns:
  *   เวลา | ชื่อ | เข้าร่วม | จำนวน | ข้อความ | ตรงกับแขก | สถานะการจับคู่ | มากับ (ในลิสต์) | คนนอกลิสต์ (+1) | นับจริง | หมายเหตุ
  * ตรงกับแขก and สถานะการจับคู่ are filled in by hand; the script leaves them blank.
  * A companion whose name is in the guest list goes in "มากับ (ในลิสต์)", anyone else in "คนนอกลิสต์ (+1)".
@@ -21,20 +23,27 @@
  * added; the newest row for a name is their current answer.
  *
  * Name autocomplete: searches ONLY the column headed "IG/FB" (see GUEST_COLUMN) in
- * the tabs in GUEST_TABS, in the separate guest-list spreadsheet. Its ID is NOT
- * written here because this repo is public: set it in Apps Script → Project
- * Settings → Script Properties as GUEST_SHEET_ID. The card asks for
- * GET …/exec?action=guests&q=<typed text> and gets back a few matches, never the
- * whole list.
+ * the tabs in GUEST_TABS. The card asks for GET …/exec?action=guests&q=<typed text>
+ * and gets back a few matches, never the whole list.
+ *
+ * @OnlyCurrentDoc
  */
 
 var HEADERS = ['เวลา', 'ชื่อ', 'เข้าร่วม', 'จำนวน', 'ข้อความ', 'ตรงกับแขก', 'สถานะการจับคู่', 'มากับ (ในลิสต์)', 'คนนอกลิสต์ (+1)', 'นับจริง', 'หมายเหตุ'];
 var UNCHECKED = ' (ยังไม่ได้เช็กกับลิสต์)';
 var ATTENDING = ['เข้าร่วม', 'ไม่สามารถเข้าร่วม'];
+var ANSWER_TAB = 'RSVP';
 var GUEST_TABS = ['Jame', 'Neens'];
 var GUEST_COLUMN = 'IG/FB';
 var MIN_QUERY = 3;
 var MAX_MATCHES = 6;
+
+// Run once by hand: asks for permission, adds the RSVP tab, and logs what it found.
+function setup() {
+  recount(getSheet());
+  CacheService.getScriptCache().remove('guests');
+  console.log('RSVP tab ready. IG/FB names found: ' + getGuests().length);
+}
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -60,10 +69,10 @@ function doPost(e) {
   }
 }
 
-// Recount when someone fixes a name or a number by hand in the answers tab.
+// Recount when someone fixes a name or a number by hand in the RSVP tab.
 function onEdit(e) {
   var sheet = e.range.getSheet();
-  if (sheet.getIndex() === 1 && e.range.getColumn() <= 9) recount(sheet);
+  if (sheet.getName() === ANSWER_TAB && e.range.getColumn() <= 9) recount(sheet);
 }
 
 // Fills นับจริง and หมายเหตุ for every row.
@@ -163,16 +172,13 @@ function findGuests(q) {
   }).slice(0, MAX_MATCHES);
 }
 
-// Run this once by hand to grant access to the guest-list spreadsheet.
 // The list is cached, so an edit in the sheet can take 5 minutes to show up.
 function getGuests() {
   var cache = CacheService.getScriptCache();
   var hit = cache.get('guests');
   if (hit) return JSON.parse(hit);
 
-  var id = PropertiesService.getScriptProperties().getProperty('GUEST_SHEET_ID');
-  if (!id) return [];
-  var ss = SpreadsheetApp.openById(id.trim());
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
   var seen = {};
   var out = [];
   GUEST_TABS.forEach(function (tab) {
@@ -201,7 +207,9 @@ function readGuestColumn(sheet) {
 }
 
 function getSheet() {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  // Added last, so the guest tabs keep their place.
+  var sheet = ss.getSheetByName(ANSWER_TAB) || ss.insertSheet(ANSWER_TAB, ss.getSheets().length);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
