@@ -394,8 +394,7 @@ h2 {
 .swatches li { display: flex; flex-direction: column; align-items: center; margin-top: var(--mt); }
 .swatches svg { overflow: visible; transform: rotate(var(--r)); }
 .swatches span { margin-top: 2px; font-family: var(--f-hand); font-size: 14px; transform: rotate(var(--lr)); }
-.swatches small { display: block; margin-top: 1px; font-family: var(--f-body); font-size: 11px; line-height: 1.3; }
-.dress-note { margin-top: 22px; font-size: 16px; color: var(--rust-2); }
+.dress-note { margin-top: 14px; font-size: 16px; color: var(--rust-2); }
 
 /* ---------- footer ---------- */
 .foot { margin-top: 48px; display: flex; flex-direction: column; align-items: center; }
@@ -439,7 +438,7 @@ h2 {
 .env-screen.is-gone { opacity: 0; transform: translateY(-24px); pointer-events: none; }
 
 .env-hey {
-  font-family: var(--f-display); font-weight: 800; font-size: 34px; line-height: 1.05;
+  font-family: var(--f-display); font-weight: 800; font-size: 34px; line-height: 1.4;
   color: var(--cream); text-align: center; transform: rotate(-4deg);
   text-shadow: 0 3px 0 rgba(42, 98, 160, .25);
 }
@@ -515,9 +514,9 @@ h2 {
 }
 .env-seal .wax {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  filter: drop-shadow(0 4px 4px rgba(74, 36, 16, .3));
+  /* tight, dark contact shadow so the wax sits on the paper instead of hovering */
+  filter: drop-shadow(0 1px .6px rgba(74, 36, 16, .55)) drop-shadow(0 2px 3px rgba(74, 36, 16, .22));
 }
-.env-seal img { position: relative; width: 42%; height: auto; filter: brightness(0) invert(1); opacity: .95; }
 
 .env-stamp {
   z-index: 5; right: 6%; bottom: 9%;
@@ -538,13 +537,18 @@ h2 {
 }
 .env-from { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--ink); opacity: .75; }
 
-.env-deco .ed { position: absolute; fill: none; stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
-.ed-1 { left: 9%; top: 12%; width: 28px; height: 28px; stroke: var(--butter) !important; }
-.ed-2 { right: 10%; top: 16%; width: 30px; height: 28px; }
-.ed-3 { right: 16%; bottom: 20%; width: 22px; height: 22px; }
-.ed-4 { left: 12%; bottom: 16%; width: 24px; height: 22px; fill: var(--peach) !important; stroke: var(--ink) !important; stroke-width: 1 !important; }
-.ed-5 { left: 50%; top: 6%; width: 16px; height: 16px; }
-.ed-6 { right: 6%; top: 52%; width: 20px; height: 18px; fill: var(--butter) !important; stroke: none !important; }
+/* all filled, same soft weight, so none of them pulls the eye off the envelope */
+.env-deco { opacity: .85; }
+.env-deco .ed { position: absolute; stroke: none; }
+.ed-1 { left: 9%; top: 12%; width: 28px; height: 28px; fill: var(--butter); }
+.ed-2 { right: 10%; top: 15%; width: 26px; height: 24px; fill: var(--peach); }
+.ed-3 { right: 14%; bottom: 20%; width: 24px; height: 24px; fill: var(--tangerine); }
+.ed-4 { left: 12%; bottom: 17%; width: 24px; height: 22px; fill: var(--peach); }
+.ed-5 { left: 48%; top: 7%; width: 20px; height: 20px; fill: var(--lime); }
+.ed-6 { right: 6%; top: 31%; width: 18px; height: 16px; fill: var(--butter); }
+.ed-7 { left: 7%; top: 29%; width: 20px; height: 20px; fill: var(--tangerine); }
+.ed-8 { left: 36%; bottom: 9%; width: 20px; height: 18px; fill: var(--lime); }
+.ed-9 { right: 30%; bottom: 6%; width: 20px; height: 20px; fill: var(--butter); }
 
 /* opening sequence */
 .is-open .envelope { animation: none; }
