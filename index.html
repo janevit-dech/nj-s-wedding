@@ -204,7 +204,7 @@
       <label class="field-label" for="rsvp-name">ชื่อของคุณ</label>
       <div class="name-field">
         <input id="rsvp-name" name="name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
-               placeholder="พิมพ์ชื่ออย่างน้อย 3 ตัวอักษร" required
+               placeholder="ชื่อ IG หรือ Facebook" required
                role="combobox" aria-expanded="false" aria-controls="name-suggest" aria-autocomplete="list">
         <ul class="suggest" id="name-suggest" role="listbox" aria-label="รายชื่อแขกที่ใกล้เคียง" hidden></ul>
       </div>
@@ -318,14 +318,6 @@ var showScrollHint = (function () {
    แล้วเอา URL ที่ลงท้ายด้วย /exec มาวางตรงนี้ */
 var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxUzJSSSqBtSb6dcg60V3W0Mu-s9qK_s9qFGzBl-sFLXrP1RIkwa5LgO9C3DbLcrkUOog/exec';
 
-/* รายชื่อแขกสำหรับ autocomplete — แก้ array นี้ได้เลย (ตอนนี้เป็นชื่อตัวอย่าง 3 ชื่อ)
-   หรือสร้างแท็บชื่อ "รายชื่อ" ในชีตด้านบน ใส่ชื่อคอลัมน์ A บรรทัดละคน
-   พอใส่ RSVP_ENDPOINT แล้ว การ์ดจะโหลดรายชื่อจากแท็บนั้นมาแทน array นี้อัตโนมัติ */
-var GUEST_LIST = [
-  'สมชาย ใจดี (พี่ชาย)',
-  'สมหญิง มีสุข (หญิง)',
-  'John Smith (จอห์น)'
-];
 
 (function () {
   var form = document.getElementById('rsvp-form');
@@ -373,9 +365,11 @@ var GUEST_LIST = [
     });
   }
 
-  /* ---- name autocomplete: suggest from GUEST_LIST after 3 typed characters ---- */
+  /* ---- name autocomplete: IG/FB names, searched by the Apps Script after 3 typed characters ---- */
   var suggest = document.getElementById('name-suggest');
   var active = -1;
+  var searchTimer;
+  var found = {}; // typed text → matches
 
   function closeSuggest() {
     suggest.hidden = true;
@@ -386,6 +380,7 @@ var GUEST_LIST = [
   }
 
   function pick(value) {
+    clearTimeout(searchTimer);
     name.value = value;
     closeSuggest();
     sync();
@@ -400,10 +395,28 @@ var GUEST_LIST = [
     name.setAttribute('aria-activedescendant', items[active].id);
   }
 
-  function openSuggest() {
-    var q = name.value.trim().toLowerCase();
-    if (q.length < 3) return closeSuggest();
-    var hits = GUEST_LIST.filter(function (g) { return g.toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
+  function query() { return name.value.trim().replace(/^@+/, '').toLowerCase(); }
+
+  function search() {
+    clearTimeout(searchTimer);
+    closeSuggest();
+    var q = query();
+    if (!RSVP_ENDPOINT || q.length < 3) return;
+    if (found[q]) return showSuggest(found[q]);
+    searchTimer = setTimeout(function () {
+      fetch(RSVP_ENDPOINT + '?action=guests&q=' + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok || !Array.isArray(d.guests)) return;
+          found[q] = d.guests;
+          // the guest may have typed on, or left the field, while this was loading
+          if (query() === q && document.activeElement === name) showSuggest(d.guests);
+        })
+        .catch(function () { /* no suggestions; guests can still type their name */ });
+    }, 300);
+  }
+
+  function showSuggest(hits) {
     if (!hits.length || (hits.length === 1 && hits[0] === name.value.trim())) return closeSuggest();
     suggest.innerHTML = '';
     hits.forEach(function (g, i) {
@@ -421,7 +434,7 @@ var GUEST_LIST = [
     name.setAttribute('aria-expanded', 'true');
   }
 
-  name.addEventListener('input', openSuggest);
+  name.addEventListener('input', search);
   name.addEventListener('blur', closeSuggest);
   name.addEventListener('keydown', function (e) {
     if (suggest.hidden) return;
@@ -430,13 +443,6 @@ var GUEST_LIST = [
     else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(suggest.children[active].textContent); }
     else if (e.key === 'Escape') { closeSuggest(); }
   });
-
-  /* Load the real guest list from the "รายชื่อ" tab of the Google Sheet (when the endpoint is set). */
-  if (RSVP_ENDPOINT) {
-    fetch(RSVP_ENDPOINT + '?action=guests').then(function (r) { return r.json(); }).then(function (d) {
-      if (d && d.ok && Array.isArray(d.guests) && d.guests.length) GUEST_LIST = d.guests;
-    }).catch(function () { /* keep the built-in template list */ });
-  }
 
   name.addEventListener('input', sync);
   choices.forEach(function (btn) {

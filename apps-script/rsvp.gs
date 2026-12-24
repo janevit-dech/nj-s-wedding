@@ -16,21 +16,27 @@
  * Every submission adds a row. If a guest edits their answer, a new row is
  * added; the newest row for a name is their current answer.
  *
- * Guest-list autocomplete: add a tab named "รายชื่อ" (see GUEST_SHEET below)
- * with one guest name per row in column A. The card fetches it via
- * GET …/exec?action=guests. No tab yet → the card keeps its built-in list.
+ * Name autocomplete: searches ONLY the column headed "IG/FB" (see GUEST_COLUMN) in
+ * the tabs in GUEST_TABS, in the separate guest-list spreadsheet. Its ID is NOT
+ * written here because this repo is public: set it in Apps Script → Project
+ * Settings → Script Properties as GUEST_SHEET_ID. The card asks for
+ * GET …/exec?action=guests&q=<typed text> and gets back a few matches, never the
+ * whole list.
  */
 
 var HEADERS = ['เวลา', 'ชื่อ', 'เข้าร่วม', 'จำนวน', 'ข้อความ'];
 var ATTENDING = ['เข้าร่วม', 'ไม่สามารถเข้าร่วม'];
-var GUEST_SHEET = 'รายชื่อ'; // tab holding the guest list for autocomplete
+var GUEST_TABS = ['Jame', 'Neens'];
+var GUEST_COLUMN = 'IG/FB';
+var MIN_QUERY = 3;
+var MAX_MATCHES = 6;
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     var p = (e && e.parameter) || {};
-    var name = String(p.name || '').trim().slice(0, 100);
+    var name = String(p.name || '').trim().replace(/^@+/, '').slice(0, 100);
     var attending = ATTENDING.indexOf(p.attending) >= 0 ? p.attending : '';
     if (!name || !attending) return json({ ok: false, error: 'missing name or attending' });
 
@@ -44,23 +50,57 @@ function doPost(e) {
   }
 }
 
-// GET …/exec           → liveness check
-// GET …/exec?action=guests → guest list (JSON) for the name autocomplete
+// GET …/exec                        → liveness check
+// GET …/exec?action=guests&q=<text> → IG/FB names containing <text> (JSON)
 function doGet(e) {
-  if (e && e.parameter && e.parameter.action === 'guests') {
-    return json({ ok: true, guests: getGuests() });
-  }
+  var p = (e && e.parameter) || {};
+  if (p.action === 'guests') return json({ ok: true, guests: findGuests(p.q) });
   return json({ ok: true, service: 'wedding-rsvp' });
 }
 
+function findGuests(q) {
+  q = String(q || '').trim().replace(/^@+/, '').toLowerCase();
+  if (q.length < MIN_QUERY) return [];
+  return getGuests().filter(function (n) {
+    return n.toLowerCase().indexOf(q) >= 0;
+  }).slice(0, MAX_MATCHES);
+}
+
+// Run this once by hand to grant access to the guest-list spreadsheet.
+// The list is cached, so an edit in the sheet can take 5 minutes to show up.
 function getGuests() {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(GUEST_SHEET);
-  if (!sheet || sheet.getLastRow() === 0) return [];
-  return sheet.getRange(1, 1, sheet.getLastRow(), 1).getValues()
-    .map(function (row) { return String(row[0]).trim(); })
-    .filter(function (s, i) {
-      return s && !(i === 0 && (s === 'ชื่อ' || s.toLowerCase() === 'name')); // skip a header row
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('guests');
+  if (hit) return JSON.parse(hit);
+
+  var id = PropertiesService.getScriptProperties().getProperty('GUEST_SHEET_ID');
+  if (!id) return [];
+  var ss = SpreadsheetApp.openById(id.trim());
+  var seen = {};
+  var out = [];
+  GUEST_TABS.forEach(function (tab) {
+    readGuestColumn(ss.getSheetByName(tab)).forEach(function (v) {
+      var n = String(v).trim().replace(/^@+/, '');
+      var key = 'k:' + n.toLowerCase();
+      if (!n || seen[key]) return;
+      seen[key] = true;
+      out.push(n);
     });
+  });
+  if (out.length) cache.put('guests', JSON.stringify(out), 300);
+  return out;
+}
+
+// Only this column is read: the others hold private notes.
+function readGuestColumn(sheet) {
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(function (h) {
+    return String(h).replace(/\s/g, '').toUpperCase();
+  });
+  var col = headers.indexOf(GUEST_COLUMN) + 1;
+  if (!col) return [];
+  return sheet.getRange(2, col, sheet.getLastRow() - 1, 1).getValues()
+    .map(function (r) { return r[0]; });
 }
 
 function getSheet() {
