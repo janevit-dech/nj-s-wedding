@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* iPhones zoom the page when a field under 16px is tapped. maximum-scale stops that; iOS still allows pinch-zoom.
+   Not set for other phones, where it would block pinch-zoom. */
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';
+}
+</script>
 <title>NeenNeen & JameJame · We're getting married!</title>
 <meta name="description" content="NeenNeen & JameJame กำลังจะแต่งงานกัน วันเสาร์ที่ 3 เมษายน 2570">
 <meta name="theme-color" content="#95CEEC">
@@ -10,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700;800&family=Mali:wght@400;500;600;700&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=18">
+<link rel="stylesheet" href="./styles.css?v=19">
 <script>document.documentElement.classList.add('has-js', 'env-locked'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 </head>
 <body>

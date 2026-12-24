@@ -321,12 +321,12 @@ h2 {
 }
 .rsvp-form { display: flex; flex-direction: column; gap: 6px; }
 .rsvp-form[hidden], .rsvp-done[hidden] { display: none; }
-.field-label { font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.field-label { font-size: var(--t-body); font-weight: 600; }
 #attend-label { margin-top: 8px; }
 .rsvp-form input {
   height: 48px; border: 2px solid var(--sky); border-radius: 14px;
   background: var(--paper); padding: 0 14px;
-  font-family: var(--f-body); font-size: 16px; color: var(--ink);
+  font-family: var(--f-body); font-size: 14px; color: var(--ink);
   outline-color: var(--tangerine);
 }
 .rsvp-form input::placeholder { color: #7FA3C8; }
@@ -339,7 +339,7 @@ h2 {
   max-height: 214px; overflow-y: auto;
 }
 .suggest[hidden] { display: none; }
-.suggest li { padding: 9px 12px; border-radius: 9px; font-size: 15px; font-weight: 500; cursor: pointer; }
+.suggest li { padding: 9px 12px; border-radius: 9px; font-size: 14px; font-weight: 500; cursor: pointer; }
 .suggest li[aria-selected="true"], .suggest li:hover { background: var(--sky); }
 .choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
 .choice button {
@@ -374,7 +374,7 @@ h2 {
 .rsvp-form textarea {
   border: 2px solid var(--sky); border-radius: 14px; background: var(--paper);
   padding: 10px 14px; resize: vertical; min-height: 84px;
-  font-family: var(--f-body); font-size: 16px; line-height: 1.5; color: var(--ink);
+  font-family: var(--f-body); font-size: 14px; line-height: 1.5; color: var(--ink);
   outline-color: var(--tangerine);
 }
 .rsvp-form textarea::placeholder { color: #7FA3C8; }
