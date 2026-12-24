@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700;800&family=Mali:wght@400;500;600;700&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=13">
+<link rel="stylesheet" href="./styles.css?v=14">
 <script>document.documentElement.classList.add('has-js', 'env-locked'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 </head>
 <body>
@@ -222,6 +222,27 @@
           <input id="rsvp-guests" name="guests" type="number" inputmode="numeric" min="1" max="4" value="1">
           <button type="button" data-step="1" aria-label="เพิ่มจำนวน">+</button>
         </div>
+        <div class="companions-field" id="companions-field" role="group" aria-labelledby="companions-label" hidden>
+          <span class="field-label" id="companions-label">พาใครมาด้วยน้า?</span>
+          <div class="name-field">
+            <input id="rsvp-companion-1" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"
+                   placeholder="ชื่อ IG / FB หรือชื่อเล่น" aria-label="คนที่มาด้วย คนที่ 1" required
+                   role="combobox" aria-expanded="false" aria-controls="companion-suggest-1" aria-autocomplete="list">
+            <ul class="suggest" id="companion-suggest-1" role="listbox" aria-label="รายชื่อแขกที่ใกล้เคียง" hidden></ul>
+          </div>
+          <div class="name-field">
+            <input id="rsvp-companion-2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"
+                   placeholder="ชื่อ IG / FB หรือชื่อเล่น" aria-label="คนที่มาด้วย คนที่ 2" required
+                   role="combobox" aria-expanded="false" aria-controls="companion-suggest-2" aria-autocomplete="list">
+            <ul class="suggest" id="companion-suggest-2" role="listbox" aria-label="รายชื่อแขกที่ใกล้เคียง" hidden></ul>
+          </div>
+          <div class="name-field">
+            <input id="rsvp-companion-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"
+                   placeholder="ชื่อ IG / FB หรือชื่อเล่น" aria-label="คนที่มาด้วย คนที่ 3" required
+                   role="combobox" aria-expanded="false" aria-controls="companion-suggest-3" aria-autocomplete="list">
+            <ul class="suggest" id="companion-suggest-3" role="listbox" aria-label="รายชื่อแขกที่ใกล้เคียง" hidden></ul>
+          </div>
+        </div>
       </div>
 
       <label class="field-label msg-label" for="rsvp-message">ฝากอะไรถึงเรา (ไม่บังคับ)</label>
@@ -330,16 +351,32 @@ var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxUzJSSSqBtSb6dcg60
   var choices = form.querySelectorAll('[data-answer]');
   var guestsField = document.getElementById('guests-field');
   var guests = document.getElementById('rsvp-guests');
+  var companionsField = document.getElementById('companions-field');
+  var companions = [].slice.call(companionsField.querySelectorAll('input')); // one per extra person
   var message = document.getElementById('rsvp-message');
   var answer = '';
 
-  function sync() { submit.disabled = sending || !(name.value.trim() && answer); }
+  function activeCompanions() {
+    var extra = answer === 'yes' ? (parseInt(guests.value, 10) || 1) - 1 : 0;
+    return companions.slice(0, Math.max(0, extra));
+  }
+
+  function sync() {
+    var active = activeCompanions();
+    companionsField.hidden = !active.length;
+    companions.forEach(function (input) { input.parentNode.hidden = active.indexOf(input) < 0; });
+    submit.disabled = sending || !(name.value.trim() && answer) ||
+      active.some(function (input) { return !input.value.trim(); });
+  }
 
   function clampGuests() {
     var v = parseInt(guests.value, 10);
     guests.value = isNaN(v) ? 1 : Math.min(4, Math.max(1, v));
+    sync();
   }
   guests.addEventListener('change', clampGuests);
+  guests.addEventListener('input', sync);
+  companions.forEach(function (input) { input.addEventListener('input', sync); });
   guestsField.querySelectorAll('[data-step]').forEach(function (b) {
     b.addEventListener('click', function () {
       guests.value = (parseInt(guests.value, 10) || 1) + Number(b.dataset.step);
@@ -355,93 +392,101 @@ var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxUzJSSSqBtSb6dcg60
     return fetch(RSVP_ENDPOINT, {
       method: 'POST',
       mode: 'no-cors',
-      // Same fields/values as the Sheet columns: เวลา | ชื่อ | เข้าร่วม | จำนวน | ข้อความ
+      // Same fields/values as the Sheet columns: เวลา | ชื่อ | เข้าร่วม | จำนวน | ข้อความ (companions: ชื่อละบรรทัด)
       body: new URLSearchParams({
         name: n,
         attending: a === 'yes' ? 'เข้าร่วม' : 'ไม่สามารถเข้าร่วม',
         guests: a === 'yes' ? guests.value : '',
+        companions: activeCompanions().map(function (input) { return input.value.trim(); }).join('\n'),
         message: message.value.trim()
       })
     });
   }
 
   /* ---- name autocomplete: IG/FB names, searched by the Apps Script after 3 typed characters ---- */
-  var suggest = document.getElementById('name-suggest');
-  var active = -1;
-  var searchTimer;
-  var found = {}; // typed text → matches
+  var found = {}; // typed text → matches, shared by all name fields
 
-  function closeSuggest() {
-    suggest.hidden = true;
-    suggest.innerHTML = '';
-    active = -1;
-    name.setAttribute('aria-expanded', 'false');
-    name.removeAttribute('aria-activedescendant');
-  }
+  function attachSuggest(input, suggest) {
+    var active = -1;
+    var searchTimer;
 
-  function pick(value) {
-    clearTimeout(searchTimer);
-    name.value = value;
-    closeSuggest();
-    sync();
-  }
+    function closeSuggest() {
+      suggest.hidden = true;
+      suggest.innerHTML = '';
+      active = -1;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    }
 
-  function markActive(i) {
-    var items = suggest.children;
-    if (!items.length) return;
-    active = (i + items.length) % items.length;
-    for (var k = 0; k < items.length; k++) items[k].setAttribute('aria-selected', String(k === active));
-    items[active].scrollIntoView({ block: 'nearest' });
-    name.setAttribute('aria-activedescendant', items[active].id);
-  }
+    function pick(value) {
+      clearTimeout(searchTimer);
+      input.value = value;
+      closeSuggest();
+      sync();
+    }
 
-  function query() { return name.value.trim().replace(/^@+/, '').toLowerCase(); }
+    function markActive(i) {
+      var items = suggest.children;
+      if (!items.length) return;
+      active = (i + items.length) % items.length;
+      for (var k = 0; k < items.length; k++) items[k].setAttribute('aria-selected', String(k === active));
+      items[active].scrollIntoView({ block: 'nearest' });
+      input.setAttribute('aria-activedescendant', items[active].id);
+    }
 
-  function search() {
-    clearTimeout(searchTimer);
-    closeSuggest();
-    var q = query();
-    if (!RSVP_ENDPOINT || q.length < 3) return;
-    if (found[q]) return showSuggest(found[q]);
-    searchTimer = setTimeout(function () {
-      fetch(RSVP_ENDPOINT + '?action=guests&q=' + encodeURIComponent(q))
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (!d || !d.ok || !Array.isArray(d.guests)) return;
-          found[q] = d.guests;
-          // the guest may have typed on, or left the field, while this was loading
-          if (query() === q && document.activeElement === name) showSuggest(d.guests);
-        })
-        .catch(function () { /* no suggestions; guests can still type their name */ });
-    }, 300);
-  }
+    function query() { return input.value.trim().replace(/^@+/, '').toLowerCase(); }
 
-  function showSuggest(hits) {
-    if (!hits.length || (hits.length === 1 && hits[0] === name.value.trim())) return closeSuggest();
-    suggest.innerHTML = '';
-    hits.forEach(function (g, i) {
-      var li = document.createElement('li');
-      li.id = 'name-opt-' + i;
-      li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', 'false');
-      li.textContent = g;
-      // mousedown fires before the input loses focus, so the pick isn't swallowed by blur
-      li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(g); });
-      suggest.appendChild(li);
+    function search() {
+      clearTimeout(searchTimer);
+      closeSuggest();
+      var q = query();
+      if (!RSVP_ENDPOINT || q.length < 3) return;
+      if (found[q]) return showSuggest(found[q]);
+      searchTimer = setTimeout(function () {
+        fetch(RSVP_ENDPOINT + '?action=guests&q=' + encodeURIComponent(q))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || !d.ok || !Array.isArray(d.guests)) return;
+            found[q] = d.guests;
+            // the guest may have typed on, or left the field, while this was loading
+            if (query() === q && document.activeElement === input) showSuggest(d.guests);
+          })
+          .catch(function () { /* no suggestions; guests can still type their name */ });
+      }, 300);
+    }
+
+    function showSuggest(hits) {
+      if (!hits.length || (hits.length === 1 && hits[0] === input.value.trim())) return closeSuggest();
+      suggest.innerHTML = '';
+      hits.forEach(function (g, i) {
+        var li = document.createElement('li');
+        li.id = suggest.id + '-' + i;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        li.textContent = g;
+        // mousedown fires before the input loses focus, so the pick isn't swallowed by blur
+        li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(g); });
+        suggest.appendChild(li);
+      });
+      suggest.hidden = false;
+      active = -1;
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    input.addEventListener('input', search);
+    input.addEventListener('blur', closeSuggest);
+    input.addEventListener('keydown', function (e) {
+      if (suggest.hidden) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); markActive(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); markActive(active - 1); }
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(suggest.children[active].textContent); }
+      else if (e.key === 'Escape') { closeSuggest(); }
     });
-    suggest.hidden = false;
-    active = -1;
-    name.setAttribute('aria-expanded', 'true');
   }
 
-  name.addEventListener('input', search);
-  name.addEventListener('blur', closeSuggest);
-  name.addEventListener('keydown', function (e) {
-    if (suggest.hidden) return;
-    if (e.key === 'ArrowDown') { e.preventDefault(); markActive(active + 1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); markActive(active - 1); }
-    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(suggest.children[active].textContent); }
-    else if (e.key === 'Escape') { closeSuggest(); }
+  attachSuggest(name, document.getElementById('name-suggest'));
+  companions.forEach(function (input) {
+    attachSuggest(input, input.parentNode.querySelector('.suggest'));
   });
 
   name.addEventListener('input', sync);

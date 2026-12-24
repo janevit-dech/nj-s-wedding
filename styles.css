@@ -352,7 +352,8 @@ h2 {
 .submit svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 .guests-field { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.guests-field[hidden] { display: none; }
+.guests-field[hidden], .companions-field[hidden], .name-field[hidden] { display: none; }
+.companions-field { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .stepper { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; }
 .stepper button {
   height: 48px; border-radius: 14px; border: 2px solid var(--sky); background: var(--paper);
