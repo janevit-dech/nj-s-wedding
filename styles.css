@@ -48,6 +48,7 @@ figure { margin: 0; }
 
 /* ---------- animations ---------- */
 @keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes twinkle-soft { 0%,100% { opacity: .6 } 50% { opacity: .15 } }
 @keyframes twinkle { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
 @keyframes sway { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) } }
 .floaty { animation: floaty 4s ease-in-out infinite; }
@@ -120,9 +121,11 @@ figure { margin: 0; }
   fill: none; stroke: var(--butter); stroke-width: 2.2; stroke-linejoin: round;
 }
 .hero-heart {
-  position: absolute; right: 14px; top: 18px; width: 26px; height: 24px;
-  fill: none; stroke: var(--cream); stroke-width: 1.8; stroke-linejoin: round;
+  position: absolute; right: 30px; top: 232px; width: 20px; height: 18px;
+  fill: none; stroke: var(--cream); stroke-width: 2; stroke-linejoin: round;
+  opacity: .5; transform: rotate(12deg);
 }
+.hero-heart.twinkle { animation-name: twinkle-soft; animation-duration: 2.8s; }
 
 .drawing { position: relative; width: 100%; margin-top: 4px; }
 /* The ink and white sticker sit left of the PNG's centre (the drop shadow pads the right side),
@@ -171,6 +174,7 @@ figure { margin: 0; }
   text-align: center;
 }
 .intro-hi { font-weight: 600; }
+.intro .nowrap { white-space: nowrap; }
 
 /* ---------- stamp photo ---------- */
 .stamp-wrap { position: relative; margin-top: 40px; width: 282px; max-width: 100%; height: 380px; }
@@ -390,14 +394,15 @@ h2 {
 .swatches li { display: flex; flex-direction: column; align-items: center; margin-top: var(--mt); }
 .swatches svg { overflow: visible; transform: rotate(var(--r)); }
 .swatches span { margin-top: 2px; font-family: var(--f-hand); font-size: 14px; transform: rotate(var(--lr)); }
-.dress-note { margin-top: 14px; font-size: 16px; color: var(--rust-2); }
+.swatches small { display: block; margin-top: 1px; font-family: var(--f-body); font-size: 11px; line-height: 1.3; }
+.dress-note { margin-top: 22px; font-size: 16px; color: var(--rust-2); }
 
 /* ---------- footer ---------- */
 .foot { margin-top: 48px; display: flex; flex-direction: column; align-items: center; }
-.foot img { width: 64px; height: auto; }
+.foot-sticker { width: 104px; height: auto; overflow: visible; }
 .foot p {
   margin-top: 14px;
-  font-family: var(--f-display); font-weight: 800; font-size: 20px; line-height: 1.1;
+  font-family: var(--f-display); font-weight: 800; font-size: 16px; line-height: 1.1;
 }
 
 /* ---------- tablet / desktop: card scaled up on the sky, like the 834 artboard ---------- */
