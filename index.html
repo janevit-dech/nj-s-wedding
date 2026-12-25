@@ -17,7 +17,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700;800&family=Mali:wght@400;500;600;700&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=22">
+<link rel="stylesheet" href="./styles.css?v=23">
 <script>document.documentElement.classList.add('has-js', 'env-locked'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 </head>
 <body>
@@ -259,9 +259,10 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 
     <form class="rsvp-form" id="rsvp-form" novalidate>
       <label class="field-label" for="rsvp-name">ชื่อของคุณ</label>
+      <p class="field-hint" id="rsvp-name-hint">ใส่ชื่อ IG, FB <span class="nowrap">หรือชื่อที่บ่าวสาวเรียก</span></p>
       <div class="name-field">
         <input id="rsvp-name" name="name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
-               placeholder="IG, FB หรือชื่อที่บ่าวสาวเรียก" required
+               placeholder="พิมพ์ชื่อตรงนี้" aria-describedby="rsvp-name-hint" required
                role="combobox" aria-expanded="false" aria-controls="name-suggest" aria-autocomplete="list">
         <ul class="suggest" id="name-suggest" role="listbox" aria-label="รายชื่อแขกที่ใกล้เคียง" hidden></ul>
       </div>
