@@ -16,8 +16,8 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 <link rel="icon" type="image/png" sizes="192x192" href="./photos/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700;800&family=Mali:wght@400;500;600;700&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=23">
+<link href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700;800&family=Mali:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css?v=24">
 <script>document.documentElement.classList.add('has-js', 'env-locked'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 </head>
 <body>
@@ -259,7 +259,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 
     <form class="rsvp-form" id="rsvp-form" novalidate>
       <label class="field-label" for="rsvp-name">ชื่อของคุณ</label>
-      <p class="field-hint" id="rsvp-name-hint">ใส่ชื่อ IG, FB <span class="nowrap">หรือชื่อที่บ่าวสาวเรียก</span></p>
+      <p class="field-hint" id="rsvp-name-hint"><span aria-hidden="true">// </span>ใส่ชื่อ IG, FB <span class="nowrap">หรือชื่อที่บ่าวสาวเรียก</span></p>
       <div class="name-field">
         <input id="rsvp-name" name="name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
                placeholder="พิมพ์ชื่อตรงนี้" aria-describedby="rsvp-name-hint" required
@@ -465,8 +465,37 @@ var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwaiMRmpZoZjgJ5FFSb
     });
   }
 
-  /* ---- name autocomplete: IG/FB names, searched by the Apps Script after 3 typed characters ---- */
-  var found = {}; // typed text → matches, shared by all name fields
+  /* ---- name autocomplete: guest names and IG/FB names, searched by the Apps Script (2 characters: exact name only) ---- */
+  // Each request to the Apps Script takes over a second, so ask once for the first letters
+  // and narrow that answer down here as the guest types on.
+  var MAX_MATCHES = 6;  // same as in rsvp.gs; fewer than this means we already have them all
+  var found = {};       // typed text → matches, shared by all name fields
+  var asking = {};      // typed text → true while its request is on the way
+  var warmed = false;
+
+  function askGuests(q) {
+    return fetch(RSVP_ENDPOINT + '?action=guests&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); });
+  }
+
+  // wakes the script up while the guest is still reaching for the keyboard
+  function warmUp() {
+    if (warmed || !RSVP_ENDPOINT) return;
+    warmed = true;
+    askGuests('').catch(function () {});
+  }
+
+  // the longest start of q (3+ characters) for which test() is true
+  function startOf(q, test) {
+    for (var n = q.length; n >= 3; n--) if (test(q.slice(0, n))) return q.slice(0, n);
+    return '';
+  }
+
+  function knownMatches(q) {
+    if (found[q]) return found[q];
+    var start = startOf(q, function (s) { return found[s] && found[s].length < MAX_MATCHES; });
+    return start ? found[start].filter(function (g) { return g.toLowerCase().indexOf(q) >= 0; }) : null;
+  }
+
 
   function attachSuggest(input, suggest) {
     var active = -1;
@@ -500,25 +529,40 @@ var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwaiMRmpZoZjgJ5FFSb
 
     function search() {
       clearTimeout(searchTimer);
-      closeSuggest();
       var q = query();
-      if (!RSVP_ENDPOINT || q.length < 3) return;
-      if (found[q]) return showSuggest(found[q]);
+      if (!RSVP_ENDPOINT || q.length < 2) return closeSuggest();
+      var known = knownMatches(q);
+      if (known) return showSuggest(known);
+      showWaiting();
+      // an answer already on the way will do for this text too
+      if (asking[q] || startOf(q, function (s) { return asking[s]; })) return;
       searchTimer = setTimeout(function () {
-        fetch(RSVP_ENDPOINT + '?action=guests&q=' + encodeURIComponent(q))
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            if (!d || !d.ok || !Array.isArray(d.guests)) return;
-            found[q] = d.guests;
-            // the guest may have typed on, or left the field, while this was loading
-            if (query() === q && document.activeElement === input) showSuggest(d.guests);
-          })
-          .catch(function () { /* no suggestions; guests can still type their name */ });
-      }, 300);
+        asking[q] = true;
+        askGuests(q).then(function (d) {
+          delete asking[q];
+          if (!d || !d.ok || !Array.isArray(d.guests)) throw new Error('no guests');
+          found[q] = d.guests;
+          // the guest may have typed on, or left the field, while this was loading
+          if (document.activeElement === input) search();
+        }).catch(function () { // no suggestions; guests can still type their name
+          delete asking[q];
+          closeSuggest();
+        });
+      }, q.length < 3 ? 600 : 150); // most guests type on past two letters
+    }
+
+    function showWaiting() {
+      closeSuggest();
+      var li = document.createElement('li');
+      li.className = 'suggest-wait';
+      li.setAttribute('role', 'presentation');
+      li.textContent = 'กำลังหาชื่อ…';
+      suggest.appendChild(li);
+      suggest.hidden = false;
     }
 
     function showSuggest(hits) {
-      if (!hits.length || (hits.length === 1 && hits[0] === input.value.trim())) return closeSuggest();
+      if (!hits.length) return closeSuggest(); // a full match still shows, so guests see they were found
       suggest.innerHTML = '';
       hits.forEach(function (g, i) {
         var li = document.createElement('li');
@@ -535,10 +579,11 @@ var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwaiMRmpZoZjgJ5FFSb
       input.setAttribute('aria-expanded', 'true');
     }
 
+    input.addEventListener('focus', warmUp);
     input.addEventListener('input', search);
     input.addEventListener('blur', closeSuggest);
     input.addEventListener('keydown', function (e) {
-      if (suggest.hidden) return;
+      if (suggest.hidden || suggest.querySelector('.suggest-wait')) return;
       if (e.key === 'ArrowDown') { e.preventDefault(); markActive(active + 1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); markActive(active - 1); }
       else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(suggest.children[active].textContent); }

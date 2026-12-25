@@ -327,7 +327,8 @@ h2 {
 .rsvp-form { display: flex; flex-direction: column; gap: 6px; }
 .rsvp-form[hidden], .rsvp-done[hidden] { display: none; }
 .field-label { font-size: var(--t-body); font-weight: 600; }
-.field-hint { margin: -4px 0 2px; font-size: 13px; line-height: 1.6; text-align: left; }
+.field-hint { margin: -4px 0 2px; font-size: 13px; font-style: italic; line-height: 1.6; text-align: left; }
+@media (max-width: 389px) { .field-hint { font-size: 12px; } } /* stays on one line from 360px up */
 #attend-label { margin-top: 8px; }
 /* Mali draws the upper Thai marks (the mai ek in "ชื่อ") above its own declared height, and browsers
    cut that off inside a text input. Same Google Fonts file, declared taller, used only for the inputs. */
@@ -355,6 +356,7 @@ h2 {
 .suggest[hidden] { display: none; }
 .suggest li { padding: 9px 12px; border-radius: 9px; font-size: 14px; font-weight: 500; cursor: pointer; }
 .suggest li[aria-selected="true"], .suggest li:hover { background: var(--sky); }
+.suggest li.suggest-wait { background: none; font-weight: 400; color: #5C7FA6; cursor: default; }
 .choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
 .choice button {
   min-height: 48px; border-radius: 14px;
