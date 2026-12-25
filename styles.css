@@ -328,10 +328,18 @@ h2 {
 .rsvp-form[hidden], .rsvp-done[hidden] { display: none; }
 .field-label { font-size: var(--t-body); font-weight: 600; }
 #attend-label { margin-top: 8px; }
+/* Mali draws the upper Thai marks (the mai ek in "ชื่อ") above its own declared height, and browsers
+   cut that off inside a text input. Same Google Fonts file, declared taller, used only for the inputs. */
+@font-face {
+  font-family: 'Mali Tall'; font-weight: 400; font-display: swap;
+  src: url(https://fonts.gstatic.com/s/mali/v13/N0ba2SRONuN4SC3ED35yKd4.woff2) format('woff2');
+  unicode-range: U+0020-007E;
+  ascent-override: 150%; descent-override: 60%; line-gap-override: 0%;
+}
 .rsvp-form input {
   height: 48px; border: 2px solid var(--sky); border-radius: 14px;
   background: var(--paper); padding: 0 14px;
-  font-family: var(--f-body); font-size: 14px; color: var(--ink);
+  font-family: 'Mali Tall', var(--f-body); font-size: 14px; color: var(--ink);
   outline-color: var(--tangerine);
 }
 .rsvp-form input::placeholder { color: #7FA3C8; }
@@ -611,3 +619,9 @@ h2 {
 }
 @keyframes hint-bob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) { .scroll-hint svg { animation: none; } }
+
+/* small phones: keep the whole name hint visible; the typed text stays 14px */
+#rsvp-name { text-overflow: ellipsis; }
+@media (max-width: 374px) {
+  #rsvp-name::placeholder { font-size: 13px; }
+}
