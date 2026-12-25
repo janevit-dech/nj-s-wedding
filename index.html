@@ -17,7 +17,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700;800&family=Mali:wght@400;500;600;700&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=20">
+<link rel="stylesheet" href="./styles.css?v=21">
 <script>document.documentElement.classList.add('has-js', 'env-locked'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 </head>
 <body>
@@ -149,10 +149,11 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
   </figure>
   <p class="note stamp-caption">วันจริงจะเรียบร้อยกว่านี้ (มั้ง) 555</p>
 
+  <svg class="loop" viewBox="0 0 390 90" aria-hidden="true" style="--c:#95CEEC"><path transform="translate(390 0) scale(-1 1)" d="M-10 30 C 30 70, 80 76, 96 50 C 110 26, 80 14, 70 36 C 60 60, 110 78, 150 56 C 186 36, 170 12, 154 28 C 140 44, 180 70, 230 58 C 290 44, 340 30, 400 56"/></svg>
   <!-- DATE -->
   <section class="date" aria-labelledby="date-title">
-    <p class="month" id="date-title">เมษายน · Apr</p>
     <div class="cal">
+      <p class="month" id="date-title">เมษายน · Apr</p>
       <div class="cal-dow" aria-hidden="true">
         <span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span class="we">ส</span><span class="we">อา</span>
       </div>
@@ -167,6 +168,23 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
       </div>
     </div>
     <p class="date-full">วันเสาร์ที่ 3 เมษายน 2570</p>
+    <!-- all-day event: guests arrive at different times, so the schedule is in the event's notes.
+         If the schedule or venue changes, update wedding.ics and the Google link too. -->
+    <a class="pill-btn save-cal" id="save-cal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B9%81%E0%B8%95%E0%B9%88%E0%B8%87%E0%B8%99%E0%B8%B5%E0%B8%A3%E0%B8%81%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%88%E0%B8%A1%E0%B8%AA%E0%B9%8C%20%F0%9F%92%8D&amp;dates=20270403%2F20270404&amp;details=%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%81%E0%B8%B2%E0%B8%A3%0A08%3A45%20%E0%B8%A5%E0%B8%87%E0%B8%97%E0%B8%B0%E0%B9%80%E0%B8%9A%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B8%8D%E0%B8%B2%E0%B8%95%E0%B8%B4%E0%B9%86%0A09%3A00%20%E0%B8%9E%E0%B8%B4%E0%B8%98%E0%B8%B5%E0%B8%AB%E0%B8%A1%E0%B8%B1%E0%B9%89%E0%B8%99%0A09%3A30%20%E0%B8%9E%E0%B8%B4%E0%B8%98%E0%B8%B5%E0%B8%A2%E0%B8%81%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%8A%E0%B8%B2%0A10%3A30%20%E0%B8%A5%E0%B8%87%E0%B8%97%E0%B8%B0%E0%B9%80%E0%B8%9A%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B8%A3%E0%B8%AD%E0%B8%9A%E0%B9%80%E0%B8%9E%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%99%E0%B9%86%0A10%3A45%20%E0%B8%89%E0%B8%A5%E0%B8%AD%E0%B8%87%E0%B8%A1%E0%B8%87%E0%B8%84%E0%B8%A5%E0%B8%AA%E0%B8%A1%E0%B8%A3%E0%B8%AA%20%28%E0%B8%9A%E0%B8%B8%E0%B8%9F%E0%B9%80%E0%B8%9F%E0%B8%95%E0%B9%8C%29%0A%0A%E0%B9%81%E0%B8%9C%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%3A%20https%3A%2F%2Fmaps.app.goo.gl%2Fhzyw7FZhiuNGbw8b8%0A%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%94%E0%B9%80%E0%B8%8A%E0%B8%B4%E0%B8%8D%3A%20https%3A%2F%2Fnj-s-wedding.vercel.app&amp;location=The%20Barn%20at%20The%20Upper%20Ground%20%E0%B9%80%E0%B8%82%E0%B8%95%E0%B8%88%E0%B8%95%E0%B8%B8%E0%B8%88%E0%B8%B1%E0%B8%81%E0%B8%A3%20%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10 H21 M8 2.5 V7 M16 2.5 V7 M12 13 V18 M9.5 15.5 H14.5"/></svg>
+      เซฟลงปฏิทิน
+    </a>
+    <script>
+    /* Google Calendar by default; iPhone and iPad get the file their own Calendar app opens. */
+    (function () {
+      var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!apple) return;
+      var link = document.getElementById('save-cal');
+      // LINE's built-in browser may not open calendar files; this parameter tells LINE to use Safari
+      link.href = './wedding.ics' + (/\bLine\//i.test(navigator.userAgent) ? '?openExternalBrowser=1' : '');
+      link.removeAttribute('target');
+    })();
+    </script>
   </section>
 
   <!-- SCHEDULE -->
@@ -215,7 +233,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
   </section>
 
   <!-- RSVP -->
-  <svg class="loop" viewBox="0 0 390 90" aria-hidden="true" style="--c:#95CEEC"><path d="M-10 30 C 30 70, 80 76, 96 50 C 110 26, 80 14, 70 36 C 60 60, 110 78, 150 56 C 186 36, 170 12, 154 28 C 140 44, 180 70, 230 58 C 290 44, 340 30, 400 56"/></svg>
+  <svg class="loop" viewBox="0 0 390 90" aria-hidden="true" style="--c:#F9B27C"><path d="M-10 30 C 30 70, 80 76, 96 50 C 110 26, 80 14, 70 36 C 60 60, 110 78, 150 56 C 186 36, 170 12, 154 28 C 140 44, 180 70, 230 58 C 290 44, 340 30, 400 56"/></svg>
   <section class="rsvp" aria-labelledby="rsvp-title">
     <div class="rsvp-head">
       <h2 id="rsvp-title">RSVP</h2>

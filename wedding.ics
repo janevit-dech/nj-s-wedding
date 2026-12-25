@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//nj-s-wedding//TH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:wedding-20270403@nj-s-wedding.vercel.app
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270403
+DTEND;VALUE=DATE:20270404
+SUMMARY:งานแต่งนีรกับเจมส์ 💍
+LOCATION:The Barn at The Upper Ground เขตจตุจักร ก
+ รุงเทพมหานคร
+DESCRIPTION:กำหนดการ\n08:45 ลงทะเบียน
+ รอบญาติๆ\n09:00 พิธีหมั้น\n09:30 พ
+ ิธียกน้ำชา\n10:30 ลงทะเบียนรอ
+ บเพื่อนๆ\n10:45 ฉลองมงคลสมรส (
+ บุฟเฟต์)\n\nแผนที่: https://maps.app.goo.gl/hz
+ yw7FZhiuNGbw8b8\nการ์ดเชิญ: https://nj-s-wedding.verce
+ l.app
+URL:https://nj-s-wedding.vercel.app
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR
