@@ -17,7 +17,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700;800&family=Mali:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=25">
+<link rel="stylesheet" href="./styles.css?v=26">
 <script>document.documentElement.classList.add('has-js', 'env-locked'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 </head>
 <body>
@@ -351,32 +351,42 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 </div>
 </main>
 
-<button type="button" class="scroll-hint" id="scroll-hint" hidden>
+<button type="button" class="scroll-hint" id="scroll-hint">
   มาได้มั้ย? ตอบรับหน่อยนะ
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
 </button>
 
 <script>
-/* "Can you come?" button: shows once the card is revealed and jumps to the RSVP form.
-   Goes away as soon as the guest scrolls. */
-var showScrollHint = (function () {
+/* "Can you come?" button: jumps to the RSVP form, and stays until the guest has replied.
+   Steps aside while the form is on screen. The reply is remembered on this device only. */
+var replyButton = (function () {
   var hint = document.getElementById('scroll-hint');
-  var done = false;
-  function hide() {
-    if (done) return;
-    done = true;
-    hint.classList.remove('show');
-    setTimeout(function () { hint.hidden = true; }, 400);
+  var rsvp = document.querySelector('.rsvp');
+  var root = document.documentElement;
+  var started = false;
+  var replied = false;
+  try { replied = localStorage.getItem('rsvp-replied') === '1'; } catch (err) {} // storage can be blocked
+
+  function update() {
+    var box = rsvp.getBoundingClientRect();
+    var above = box.bottom < 80; // the guest has scrolled past the form
+    var onScreen = !above && box.top < window.innerHeight * 0.75;
+    if (!onScreen) hint.classList.toggle('up', above);
+    hint.classList.toggle('show', started && !replied && !onScreen);
+    root.classList.toggle('needs-reply', started && !replied);
   }
-  window.addEventListener('scroll', function () { if (window.scrollY > 60) hide(); }, { passive: true });
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
   hint.addEventListener('click', function () {
-    hide();
-    document.querySelector('.rsvp').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    rsvp.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  return function () {
-    if (done || window.scrollY > 60) return;
-    hint.hidden = false;
-    requestAnimationFrame(function () { requestAnimationFrame(function () { hint.classList.add('show'); }); });
+  return {
+    start: function () { started = true; update(); },
+    replied: function () {
+      replied = true;
+      try { localStorage.setItem('rsvp-replied', '1'); } catch (err) {}
+      update();
+    }
   };
 })();
 
@@ -395,7 +405,7 @@ var showScrollHint = (function () {
       root.classList.remove('env-locked');
       window.scrollTo(0, 0);
     }, reduce ? 150 : 1700);
-    setTimeout(function () { screen.remove(); window.scrollTo(0, 0); showScrollHint(); }, reduce ? 500 : 2500);
+    setTimeout(function () { screen.remove(); window.scrollTo(0, 0); replyButton.start(); }, reduce ? 500 : 2500);
   });
 })();
 
@@ -633,6 +643,7 @@ var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwaiMRmpZoZjgJ5FFSb
       document.getElementById('done-text').textContent = yes ? 'แล้วเจอกันวันที่ 3 เม.ย. นะ' : 'ขอบคุณที่บอกนะ ไว้เจอกันใหม่';
       form.hidden = true;
       done.hidden = false;
+      replyButton.replied();
     }, function (err) {
       errorBox.textContent = err && err.message === 'not-configured'
         ? 'ยังไม่ได้เชื่อม Google Sheet เลยยังส่งไม่ได้นะ'

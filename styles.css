@@ -610,11 +610,12 @@ h2 {
   box-shadow: 0 6px 16px rgba(30, 58, 95, .3);
   cursor: pointer;
   opacity: 0; transform: translate(-50%, 16px);
-  transition: opacity .4s ease, transform .4s ease;
-  pointer-events: none;
+  transition: opacity .4s ease, transform .4s ease, visibility .4s;
+  visibility: hidden;
 }
-.scroll-hint[hidden] { display: none; }
-.scroll-hint.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.scroll-hint.show { opacity: 1; transform: translate(-50%, 0); visibility: visible; }
+.scroll-hint.up svg { rotate: 180deg; } /* the form is above */
+.needs-reply .foot { padding-bottom: 64px; } /* room for the button under the last line */
 .scroll-hint svg {
   width: 20px; height: 20px; fill: none; stroke: var(--butter); stroke-width: 3;
   stroke-linecap: round; stroke-linejoin: round;
