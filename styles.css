@@ -312,7 +312,7 @@ h2 {
 
 /* ---------- rsvp ---------- */
 .rsvp {
-  margin-top: 48px; width: 100%;
+  margin-top: 48px; width: 100%; scroll-margin-top: 16px;
   border: 2px dashed var(--ink); border-radius: 20px;
   padding: 22px 18px 24px;
   display: flex; flex-direction: column; gap: 14px;
@@ -598,7 +598,7 @@ h2 {
   .hero-tag { margin-top: 6px; }
 }
 
-/* ---------- "scroll down" hint ---------- */
+/* ---------- "can you come?" button, jumps to the RSVP ---------- */
 .scroll-hint {
   position: fixed; z-index: 50; left: 50%;
   bottom: calc(18px + env(safe-area-inset-bottom));
@@ -606,7 +606,7 @@ h2 {
   padding: 10px 16px 10px 20px;
   border: 2px solid var(--cream); border-radius: 999px;
   background: var(--ink); color: var(--cream);
-  font-family: var(--f-body); font-weight: 700; font-size: 15px;
+  font-family: var(--f-body); font-weight: 700; font-size: 15px; white-space: nowrap;
   box-shadow: 0 6px 16px rgba(30, 58, 95, .3);
   cursor: pointer;
   opacity: 0; transform: translate(-50%, 16px);

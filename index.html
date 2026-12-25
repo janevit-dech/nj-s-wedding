@@ -17,7 +17,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700;800&family=Mali:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=24">
+<link rel="stylesheet" href="./styles.css?v=25">
 <script>document.documentElement.classList.add('has-js', 'env-locked'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 </head>
 <body>
@@ -351,12 +351,13 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'Mac
 </main>
 
 <button type="button" class="scroll-hint" id="scroll-hint" hidden>
-  เลื่อนลงดูต่อ
+  มาได้มั้ย? ตอบรับหน่อยนะ
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 L12 15 L18 9"/></svg>
 </button>
 
 <script>
-/* "Scroll down" hint: shows once the card is revealed, goes away as soon as the guest scrolls. */
+/* "Can you come?" button: shows once the card is revealed and jumps to the RSVP form.
+   Goes away as soon as the guest scrolls. */
 var showScrollHint = (function () {
   var hint = document.getElementById('scroll-hint');
   var done = false;
@@ -369,7 +370,7 @@ var showScrollHint = (function () {
   window.addEventListener('scroll', function () { if (window.scrollY > 60) hide(); }, { passive: true });
   hint.addEventListener('click', function () {
     hide();
-    document.querySelector('.intro').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.querySelector('.rsvp').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   return function () {
     if (done || window.scrollY > 60) return;
