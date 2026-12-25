@@ -418,6 +418,13 @@ var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwaiMRmpZoZjgJ5FFSb
   var message = document.getElementById('rsvp-message');
   var answer = '';
 
+  // The field shows a picked guest as "Faai (faai.ig)"; the sheet gets only the name it lists them under.
+  var sheetNames = {}; // suggestion text → name to send
+  function nameToSend(input) {
+    var text = input.value.trim();
+    return sheetNames['k:' + text.toLowerCase()] || text;
+  }
+
   function activeCompanions() {
     var extra = answer === 'yes' ? (parseInt(guests.value, 10) || 1) - 1 : 0;
     return companions.slice(0, Math.max(0, extra));
@@ -459,7 +466,7 @@ var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwaiMRmpZoZjgJ5FFSb
         name: n,
         attending: a === 'yes' ? 'เข้าร่วม' : 'ไม่สามารถเข้าร่วม',
         guests: a === 'yes' ? guests.value : '',
-        companions: activeCompanions().map(function (input) { return input.value.trim(); }).join('\n'),
+        companions: activeCompanions().map(nameToSend).join('\n'),
         message: message.value.trim()
       })
     });
@@ -542,6 +549,7 @@ var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwaiMRmpZoZjgJ5FFSb
           delete asking[q];
           if (!d || !d.ok || !Array.isArray(d.guests)) throw new Error('no guests');
           found[q] = d.guests;
+          d.guests.forEach(function (g, i) { sheetNames['k:' + g.toLowerCase()] = (d.values || d.guests)[i]; });
           // the guest may have typed on, or left the field, while this was loading
           if (document.activeElement === input) search();
         }).catch(function () { // no suggestions; guests can still type their name
@@ -609,7 +617,7 @@ var RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwaiMRmpZoZjgJ5FFSb
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (submit.disabled) return;
-    var n = name.value.trim();
+    var n = nameToSend(name);
     var yes = answer === 'yes';
 
     sending = true;
